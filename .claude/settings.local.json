@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(npx vite *)",
+      "Bash(where npm *)",
+      "Bash(where node *)",
+      "Bash(dir /s /b node.exe)",
+      "Bash(dir /s /b npm.cmd)",
+      "PowerShell(npm run *)"
+    ]
+  }
+}

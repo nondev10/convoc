@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadLink 官网</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>ThreadLink</h1>
+        <p>跨平台 AI 对话采集与本地分析平台，项目已完成扩展端采集能力并推进桌面客户端 MVP。</p>
+        <div class="hero-actions">
+          <a class="btn" href="#features">了解更多</a>
+          <a class="btn secondary" href="#roadmap">开发路线</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="card">
+          <h2>浏览器扩展</h2>
+          <p>支持 ChatGPT、Claude、DeepSeek、Gemini、Kimi、通义千问的对话采集。</p>
+        </div>
+        <div class="card">
+          <h2>桌面客户端</h2>
+          <p>轻量跨平台数据处理与本地会话浏览，当前阶段正在构建 Rust/C GUI MVP。</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+    <section id="features" class="features">
+      <h2 class="section-title">产品阶段</h2>
+      <div class="feature-grid">
+        <article>
+          <h3>Phase 1</h3>
+          <p>浏览器扩展数据采集与本地存储功能。</p>
+        </article>
+        <article>
+          <h3>Phase 2</h3>
+          <p>桌面客户端数据处理、会话检索、导出分析，采用 Rust/Dioxus + C 轻量实现。</p>
+        </article>
+        <article>
+          <h3>Phase 3</h3>
+          <p>官网展示、文档、安装指南和更多可视化统计。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="roadmap" class="roadmap">
+      <h2 class="section-title">当前进度</h2>
+      <ul>
+        <li>浏览器扩展功能迁移与历史保留完成</li>
+        <li>桌面客户端 Rust/C GUI MVP 开始构建</li>
+        <li>官网静态页面展示项目路线与技术概览</li>
+      </ul>
+    </section>
+
+    <section class="callout">
+      <h2>开发策略</h2>
+      <p>优先将扩展采集与本地处理分离，桌面客户端采用 Rust/Dioxus + C 作为 Phase 2 本地 GUI 方案，摒弃 Electron。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>ThreadLink · 分离仓库结构：extension / client / website</p>
+  </footer>
+</body>
+</html>
