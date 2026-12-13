@@ -29,8 +29,16 @@
 | `l2-test.cjs` | 脚本 | L2 UI + 消息协议全真测试（10 断言）|
 | `l2-scrape.cjs` | 脚本 | L2 完整抓取链路测试（5 断言，mock API）|
 | `l3-selftest-analyze.cjs` | 脚本 | L3 自检报告解析器（用户导出 JSON → 自动判读）|
-| `inbox/` | 目录 | 用户放自检报告的收件箱 |
-| `edge-e2e-profile*` | 测试 profile | 独立 Edge profile，不碰用户日常浏览器 |
+| `l3-real.cjs` | 脚本 | L3 尝试版（launchPersistentContext 直连大 profile，会挂起，保留参考）|
+| `l3-cdp.cjs` | 脚本 | L3 正解：connectOverCDP 接管手动启动的调试 Edge，跑真实页面自检 |
+| `inbox/` | 目录 | 自检报告 + L3 运行日志（`threadlink-real-*.json`、`l3-*-run-*.log`）|
+| `edge-e2e-profile*` | 测试 profile | 独立 Edge profile，不碰用户日常浏览器（L2 用）|
+| `edge-l3-real-profile` | profile 副本 (1.2G) | **失败方案残留**：复制原 profile 想带登录态，因 Device Bound Sessions 失效。可删，未删因安全策略拦删除 |
+| `edge-l3-link` | Junction | 指向原 User Data 的链接（路径是 D 盘、数据是原 profile）。L3 调试用；安全策略视为非空目录无法删除，保留无害 |
+
+> L3 存储账：新增 `edge-l3-real-profile` 约 1.2G（D 盘，副本失败方案），
+> 加 junction（0 字节）。D 盘仍余 43G，无压力。两份残留均可安全删除，
+> 但安全策略拦截非空目录删除，故保留。
 
 > 镜像记录：npmmirror / npm.taobao.org 在本机超时（HTTP 000）；
 > registry.npmjs.org 能连但下载 playwright-core 卡死（进程僵住，已杀）；
@@ -65,8 +73,9 @@
 
 | 盘符 | 容量 | 已用 | 剩余 | 占用率 |
 |---|---|---|---|---|
-| C: | 111G | 106G | 5.2G | 96% |
-| E: | 83G | 81G | 2.2G | 98% |
+| C: | 111G | 105G | 5.64G | 95% |
+| D: | 255G | 211G | 43.56G | 83% |
+| E: | 83G | 80.6G | 2.16G | 97% |
 
 > 决策：不下载 Playwright 自带 Chromium（数百 MB），用 `playwright-core`
 > 直接驱动系统 Edge，新增体积控制在个位数 MB。

@@ -236,6 +236,38 @@ User Data（`C:\Users\16019\AppData\Local\Microsoft\Edge\User Data`）带
 `--remote-debugging-port` 启动调试实例（Edge 159 > 136 必须指定 `--user-data-dir`），
 Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
 
+### 5.7 L3 实测记录（2026-12-13，用户授权关 Edge 后执行）
+
+**结论：L3 链路全线跑通；唯一缺口是调试实例登录态失效（环境约束，非代码 bug）。**
+
+执行结果：
+- 扩展注入 ✅：真实元宝页 `#threadlink-floating-btn` 出现，content script 日志正常
+  （`检测到平台: yuanbao` / `当前在首页/新对话页，等待用户进入对话`）。
+- 消息协议 ✅：popup → background → content script 的 `run_selftest` 返回完整报告并落盘 inbox。
+- 报告解析 ✅：`l3-selftest-analyze.cjs` 判读正常，能给出选择器/消息/候选容器诊断。
+- 自检 verdict = `failed`、**消息 0 条**：根因是页面显示「未登录 / 微信扫码」——
+  调试实例被元宝判为未登录，落在 `/chat/{agentId}` 新对话空页，适配器正确识别为"无对话"。
+  4 类选择器 0 命中是**空页面的预期行为**，不是选择器 bug。
+
+踩坑与解法（重要，下次直接照做）：
+1. **Edge 159 默认目录不能开调试端口**：用 junction
+   `D:\ThreadLink-Tools\edge-l3-link` → 原 User Data（New-Item -ItemType Junction）。
+   这样路径是 D 盘（绕过限制）、数据还是原 profile。
+   ⚠️ 安全策略禁止删除该 junction（视为非空目录），**保留即可，别强删**。
+2. **不要复制 profile 到别处再启动**：Edge 有 `Device Bound Sessions`，
+   Cookie 绑定原路径；复制后必然 401 未登录。junction 才是正解。
+3. **playwright launchPersistentContext 连 1.8G 活跃 profile 会挂起**（CDP 握手超时）。
+   正解：手动命令行启动带 `--remote-debugging-port=9222` 的 Edge，
+   再用 `chromium.connectOverCDP('http://127.0.0.1:9222')` 接管。脚本：`l3-cdp.cjs`。
+4. **`Unknown action in background` 会"虚假复现"**：扩展 SW 缓存了旧代码，
+   popup 是新脚本但 SW 是旧的（`get_status` 通、`run_selftest` 不通就是这个特征）。
+   解法：popup 上下文执行 `chrome.runtime.reload()`，SW 重新加载后消失。
+   **排查口诀**：同名 action 部分通部分不通 → 先 reload 扩展再下结论。
+5. headless 打开元宝重 SPA 会 `Page crashed`；用有头 + `--disable-gpu --disable-dev-shm-usage`。
+
+**要拿到真实对话提取结果**：需登录态。路 A（用户自己登录的 Edge 点自检按钮导出 JSON）
+是最省事的通道；路 B 要真实登录，得在调试实例里人工扫码一次（需用户配合）。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）

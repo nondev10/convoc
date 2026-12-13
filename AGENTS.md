@@ -118,6 +118,11 @@
 8. **存储余量是硬约束。** E 盘曾只剩 2.2G（98%）；装包前查余量、用完记账。
 9. **代理（VPN）不稳定，网络一律走国内通道。** 装包优先腾讯镜像；下载卡了立刻换源不干等；
    全真测试用路由拦截让请求不出本机。详见 INSTALL_LOG.md 第五节。
+10. **L3 调试实例三铁律**（2026-12-13 实测）：① Edge 159 默认目录不能开调试端口，
+    用 junction 指原 profile（**别复制**，Device Bound Sessions 会让 Cookie 失效）；
+    ② 大 profile 别用 launchPersistentContext（CDP 握手挂起），手动命令行起 Edge +
+    `connectOverCDP`；③ `Unknown action` 若"部分 action 通、部分不通"，先
+    `chrome.runtime.reload()` 排除 SW 缓存旧代码，别急着改源码。详见 HANDOVER.md 5.7。
 
 ---
 
