@@ -1,0 +1,61 @@
+# INSTALL_LOG.md — 安装物清单
+
+> 目的：任一时刻都能看清"这个项目往机器上装了什么、多大、干嘛用的"。
+> 存储是硬约束（2026-12-13：C 盘剩 5.2G / E 盘剩 2.2G，均 >95% 占用）。
+> 每次安装 / 卸载都更新本表。
+
+最后更新：2026-12-13
+
+## 一、项目内依赖（已存在，非本轮安装）
+
+| 名称 | 版本 | 位置 | 体积 | 用途 |
+|---|---|---|---|---|
+| node_modules（extension） | — | `extension/node_modules` | 见下方 | Vite/Vitest/TS/happy-dom/idb 等 |
+| happy-dom | ^21.0.4 | extension | — | 夹具 DOM 环境（上轮安装） |
+
+## 二、本轮新增安装（统一装 D 盘，方便复用）
+
+**工具根目录：`D:\ThreadLink-Tools\`**（L2/L3 测试工具共享位置，不进项目 node_modules）
+
+| 名称 | 版本 | 安装位置 | 体积 | 用途 | 来源/镜像 |
+|---|---|---|---|---|---|
+| playwright-core | 1.66.0 | `D:\ThreadLink-Tools\node_modules\playwright-core` | 14 MB | L2 模拟用户操作，驱动系统 Edge 不下载 Chromium | mirrors.tencent.com/npm（最终成功） |
+
+> 镜像记录：npmmirror / npm.taobao.org 在本机超时（HTTP 000）；
+> registry.npmjs.org 能连但下载 playwright-core 卡死（进程僵住，已杀）；
+> **mirrors.tencent.com/npm 成功（58s）**。后续优先用腾讯镜像。
+>
+> 安装事故：官方源第一次卡死，遗留 PID 13788（npm install），已 Force 杀掉；
+> 其他 node 进程均为宿主 MCP 服务，未触碰。
+
+## 五、网络 / 代理经验（2026-12-13，重要）
+
+**本机代理（VPN）不稳定，随时可能挂。** 由此确立的网络原则：
+
+| 场景 | 做法 | 原因 |
+|---|---|---|
+| npm 装包 | 优先 `mirrors.tencent.com/npm` | 国内直连，代理挂了也能用；官方源/pnpm 国际源会卡死 |
+| 源连通性 | 先 `curl --max-time 6 -o /dev/null -w "%{http_code}"` 探测 | 卡了立刻换，不干等 |
+| 目标平台 | 元宝/千问/DeepSeek 等均为国内平台 | 不受国际代理影响 |
+| 全真测试 | Playwright 用 `context.route` 拦截请求，页面不出本机 | 完全绕开代理，且可构造可控 DOM |
+
+> 实测记录：npmmirror / npm.taobao.org 超时（000）；registry.npmjs.org 能连但下载卡死；
+> mirrors.tencent.com 58s 成功。代理故障期间，国内镜像是唯一可靠路径。
+
+## 三、系统级工具（复用，不重复安装）
+
+| 名称 | 版本 | 位置 | 用途 |
+|---|---|---|---|
+| Node.js | v22.23.4 | 系统 | 构建/测试运行时 |
+| npm | 10.9.9 | 系统 | 包管理 |
+| Microsoft Edge | — | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` | 全真测试目标浏览器（Chromium 核） |
+
+## 四、磁盘基线
+
+| 盘符 | 容量 | 已用 | 剩余 | 占用率 |
+|---|---|---|---|---|
+| C: | 111G | 106G | 5.2G | 96% |
+| E: | 83G | 81G | 2.2G | 98% |
+
+> 决策：不下载 Playwright 自带 Chromium（数百 MB），用 `playwright-core`
+> 直接驱动系统 Edge，新增体积控制在个位数 MB。

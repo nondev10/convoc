@@ -1,0 +1,286 @@
+# HANDOVER.md — 接手须知
+
+> 最后核实：2026-12-13 21:20
+> **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
+> 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
+
+---
+
+## 1. 这是什么
+
+浏览器扩展，把 7 个平台（ChatGPT / Claude / DeepSeek / Gemini / Kimi / 通义千问 / 腾讯元宝）
+的 AI 对话抓下来，存本地，然后做分析。
+
+**为什么做**：对话散落在各家平台，无法跨平台检索，也无法提炼。
+**当前真实状态**：采集端能跑但脆；分析端**一行代码都没有**。
+
+---
+
+## 2. 目录真相
+
+```
+extension/     Chrome MV3 扩展。唯一有实际功能的产品。★ 主战场
+client/        Tauri 2 + Vue3 桌面端。MVP 骨架，功能极简，基本停滞
+website/       静态官网。基础可用
+docs/ log/ .legacy/    历史文档堆积区，多数已过期，别信
+```
+
+**铁律：真相在代码里。任何 .md 文档都可能过期，包括这一份。**
+有疑问就 `git log` + 读源码，不要读散文。
+
+---
+
+## 3. 必须知道的架构决策
+
+### 3.1 IndexedDB 按源隔离 —— 这是设计，不是 bug
+
+扩展跑在每个平台的页面里，IndexedDB 天然按 origin 隔离。
+所以 ChatGPT 站点只看得到 ChatGPT 的数据，元宝站点只看得到元宝的。
+
+**这不是缺陷。** 用户在每个平台就该看到该平台的数据。
+
+**但有个真实后果**：popup 运行在 `chrome-extension://` 源，读不到任何站点的库。
+所以 popup 里的「对话数 / 消息数」**只反映当前标签页那个站点**。
+
+- 想看全部数据 → 用导出功能
+- 想跨平台统计 → 需要把 DB 迁到 background 当唯一数据主人（未做，工作量大）
+
+### 3.2 数据主人是 Content Script，不是 Background
+
+`service-worker.ts` **完全不碰数据库**。它只做三件事：
+转发消息给活跃标签页、更新角标、打开 popup。
+
+**为什么**：MV3 的 Service Worker 会被随时休眠，不适合持有数据状态。
+
+**代价**：popup 想读数只能发消息问 content script，而 content script 只知道自己那个站点。
+
+---
+
+## 4. 踩过的坑（血泪，别再踩）
+
+### 4.1 消息塌缩：VersionTracker 用错去重 key
+
+**症状**：每条对话只存下 1 条消息。
+
+**根因**：拿 `parentMessageId` 当「消息位置」去重。但 parent 是**树结构父节点**，
+不是位置。同一轮的 user 和 assistant 天然共享一个 parent，被误判成
+「同一条消息的多个版本」，互相覆盖。
+
+**修法**：位置 key 改用 `messageIndex`（`pos:N`）。
+`parentMessageId` 保留为树结构字段，不再参与去重。
+
+**测试**：`tests/version-tracker-collapse.test.ts`
+
+### 4.2 元宝 URL 少了一段 agentId —— 最隐蔽的坑
+
+**症状**：22 个对话 URL 完全相同，内容完全相同，角色全是 user。
+
+**根因**：API 返回 `conv.id`，代码拼 `/chat/{convId}`。
+但真实路径是 `/chat/{agentId}/{convId}`。
+
+少一段 agentId 的后果是连锁的：
+1. 所有对话链接在 DOM 里都找不到（`a[href*="..."]` 匹配失败）
+2. 标题文本匹配也失败
+3. 导航静默失败，**停在当前页面**
+4. 于是把同一个页面原样存了 22 遍
+
+**顺带暴露的设计错误**：`navigateToConversation` 原本返回 `void`，
+失败也不告诉调用方；而且 `pushState` 只改地址栏、不触发前端渲染，
+却被当作「导航成功」。
+
+**修法**：
+- URL 改为 `/chat/${agentId}/${convId}`
+- `navigateToConversation` 返回 `boolean`，失败必须跳过
+- 导航后二次校验：实际 URL 必须与目标一致
+- `pushState` 不再算成功
+
+**测试**：`tests/yuanbao-url.test.ts`
+
+### 4.3 只有 user 消息也入库
+
+那次脏数据的另一半：132 条消息角色全是 user，一条 AI 回复都没有。
+说明页面根本没加载完就抽了。
+
+**修法**：没有 assistant 消息 → 直接丢弃，不写库。
+对话记录也改为**校验通过后**才写（原实现先写后校验，失败会留下空对话污染数据）。
+
+### 4.4 IndexedDB upgrade 里重复 createObjectStore
+
+**症状**：`AbortError: Version change transaction was aborted`，扩展初始化失败，浮动按钮消失。
+
+**根因**：`upgrade()` 回调末尾有 5 行冗余代码又 `createObjectStore` 了一次，
+抛 `ConstraintError` 中止事务。
+
+**修法**：删掉。`by-url` 索引必须建在创建 store 的同一个代码块内。
+
+### 4.5 元宝清洁器误删正文
+
+**症状**：AI 回复整条为空。
+
+**根因**：清理 `[class*="reason"]` 时，正文 `.hyc-common-markdown`
+正好在 `.hyc-component-reasoner__text` 里面，被一起删了。
+
+**修法**：改用 reasoner-tab 专用清洁器。
+
+### 4.6 千问用户多段输入被截断
+
+**症状**：用户分段输入只保留第一段。
+
+**根因**：`querySelector('.question-text-card')` 命中第一条就 `return`，
+后面的 `querySelectorAll` 是死代码。
+
+**修法**：改 `querySelectorAll`，多段换行拼接。
+
+### 4.7 消息路由漏 case
+
+**症状**：popup 点按钮报 `Unknown action in background`。
+
+**根因**：`service-worker.ts` 的 `switch` 没有对应 `case`，落到 `default`。
+
+**教训**：`types.ts` 的 `RuntimeMessage` 联合类型加了新 action，
+**必须同步在 service-worker 的 switch 里加 case**。TypeScript 不会帮你检查这个
+（switch 没有穷尽性检查）。
+
+### 4.8 元宝 getConversationKey 只取 agentId（2026-12-13 L2 发现）
+
+**症状**：切换对话时实时捕获失效，所有对话的消息混进同一个 key。
+
+**根因**：上次修了「拼接 URL 带 agentId」，但解析端 `getConversationKey` 的正则
+`/\/chat\/([a-zA-Z0-9_-]+)/` 只捕获第一段。新格式 `/chat/{agentId}/{convId}` 下，
+第一段是固定的 `naQivTmsDa`，所以所有对话 key 都相同，`detectConversationChange` 永远 false。
+
+**教训**：**改 URL 格式时，拼接端和解析端必须同时改**。只改一边会留下这种隐性裂缝。
+
+**测试**：`tests/yuanbao-convkey.test.ts`
+
+---
+
+## 5. 验证怎么做
+
+### 5.1 三条命令
+
+```powershell
+cd extension
+npx tsc --noEmit      # 类型检查
+npx vitest run        # 单元测试（当前 19 个）
+npm run build         # 构建
+```
+
+**注意**：根目录**没有** package.json，必须在 `extension/` 里跑。
+
+### 5.2 夹具驱动测试（当前主力手段）
+
+`tests/fixtures/*.html` 是手写的模拟 DOM，用 happy-dom 加载后跑适配器提取逻辑。
+
+**局限（重要）**：夹具是**按代码注释描述的 DOM 结构手写**的，不是真实抓包。
+如果注释过期，测试会**在错误的前提下通过**。
+
+**所以**：夹具只能防回归，不能证明「真实页面能抓对」。
+真实页面必须靠下面的自检。
+
+### 5.3 一键自检（真实环境）
+
+popup 里点 **🧪 一键自检并导出日志**，会：
+1. 拦截 console（缓冲最近 300 条，含初始化阶段）
+2. 检查 4 类选择器命中情况（含**命中回退链第几级**）
+3. 导出消息条数 / 角色序列 / 每条内容长度 / 前两条预览
+4. 探测 8 类候选容器，用于反推正确选择器
+5. 下载成 JSON
+
+**这是把「真实环境」交给开发者的唯一通道** —— 不需要给浏览器权限。
+选择器改版时，先让用户导一份这个，比猜快得多。
+
+### 5.4 手动验证
+
+`chrome://extensions` → 重载扩展 → 打开平台页面 → F5 →
+右下角应有 🧵 按钮 → popup 不应显示"初始化失败"。
+
+### 5.5 L2 全真测试（2026-12-13 建立，主力验证手段）
+
+**工具**：`playwright-core` 1.66.0，装在 `D:\ThreadLink-Tools\`（不进项目、D 盘复用）。
+脚本：`D:\ThreadLink-Tools\l2-test.cjs`（UI+协议）、`l2-scrape.cjs`（抓取链路）。
+
+**手法**（关键，绕开登录态 + 代理）：
+- `launchPersistentContext` 独立 profile，**不碰用户日常 Edge**
+- `--load-extension=<dist>` 加载未打包扩展
+- `context.route('https://yuanbao.tencent.com/**')` 拦截请求返回可控 DOM
+  → URL 真实（内容脚本会注入）、页面可控（无需登录）、请求不出本机（绕开代理）
+
+**注意**：Playwright 的 `page.evaluate` 在主世界，拿不到 `chrome.runtime`。
+测消息协议要在 **popup 页**（`chrome-extension://<id>/src/popup/index.html`）上下文里发，
+且先 `page.bringToFront()` 让目标标签页成为活跃 tab（background 转发给活跃 tab）。
+
+**L2 已验证**（10/10 UI协议 + 5/5 抓取链路）：
+- 扩展加载、浮动按钮、无初始化崩溃、popup UI 全齐全
+- 平台检测 yuanbao、get_status / run_selftest 协议正常
+- 自检提取 2 条消息（user+assistant），内容长度正常
+- 完整抓取链路：API 增量（遇重即停）、URL 三段式、IndexedDB 写入、messageCount>0
+
+**局限**：L2 用的是**构造 DOM**，证明「逻辑对」但不证明「真实页面选择器命中」。
+真实页面验证需 L3（CDP 接管已登录 Edge，需用户配合关一次浏览器）。
+
+---
+
+## 6. 已知问题（未修，按严重度）
+
+| 问题 | 说明 |
+|---|---|
+| **分析层 0%** | 词频/词云/检索/总结/知识图谱/时间线全没做。这是产品差异化核心，但一行代码都没有 |
+| 抓取期适配器反复重启 | `.finally()` 里的 `tryInit()` 会重建适配器，与路由监听竞争。日志里同一对话恢复的消息数会从 17 涨到 21 |
+| `scrollToLoadAllMessages` 可能无效 | 用 `window.scrollTo`，但千问/元宝的滚动容器是内层 div，向上懒加载可能完全没生效 |
+| timestamp 全为 null | 千问/元宝都没解析出消息时间 |
+| `DB_CONFIG.version = 1` | 旧库没有 `by-url` 索引，需升版本才重建（`base.ts` 的 catch 兜底能跑） |
+| `compilePattern()` 未转义 `.` | `chatgpt.com` 能匹配 `chatgptXcom`。一行可修 |
+| `dist/` 未被 git 跟踪 | 是构建产物，但「改了源码却加载旧 dist」会造成困惑 |
+
+---
+
+## 7. 数据处理原则（已确立）
+
+### 7.1 增量抓取
+
+元宝列表按时间倒序返回（越靠前越新）。抓取逻辑：
+- **边拉边抓**：每 40 条立即开抓，不等全量列表跑完
+- **遇重即停**：遇到已抓过的对话就停止翻页（后面都是旧的）
+- **列表缓存**：写 `chrome.storage.local` 的 `threadlink:list-cache:<platform>`
+
+### 7.2 脏数据不写入
+
+宁可少抓，不可写脏。已经踩过两次：
+- 无 AI 回复的对话 → 丢弃
+- 导航失败 → 跳过
+- 校验通过后才写库
+
+**因为脏数据会污染去重逻辑**：下次扫描时遇到这些假 URL 会误判「已抓过」，导致真的抓不回来。
+
+---
+
+## 8. 工作流
+
+```
+获取需求 → 改代码 → tsc + vitest + build → 用户实测 → 更新文档 → commit
+```
+
+**规则**：
+1. 除了本文档和 `AGENTS.md`，其他 .md 都可能过期
+2. 改 `RuntimeMessage` 必须同步改 service-worker 的 switch
+3. 修 bug 尽量补一个测试锁住它
+4. 提交信息写清「根因」而不只是「改了什么」
+
+---
+
+## 9. 回退点
+
+`extension/` 仓库的提交链（按时间）：
+
+| 提交 | 状态 |
+|---|---|
+| `1f88ef6` | AI「抢救」之前，最后已知较好状态 |
+| `bc8ae69` | 抢救后快照 + 修 IndexedDB 崩溃 |
+| `3f13af5` | 夹具测试 + 修千问/元宝提取 |
+| `2b3985e` | 修消息塌缩 + 元宝增量 + 自检 |
+| `d3f3257` | 修元宝 URL / 导航校验 / 无 AI 回复 |
+| `b233088` | 修元宝 getConversationKey 只取 agentId（L2 全真测试发现）+ L2 测试体系 |
+
+回到抢救前：`git reset --hard 1f88ef6`
+L2 测试前的回退点：tag `pre-e2e-20261213`（= d3f3257）
