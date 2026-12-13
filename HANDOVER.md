@@ -217,7 +217,24 @@ popup 里点 **🧪 一键自检并导出日志**，会：
 - 完整抓取链路：API 增量（遇重即停）、URL 三段式、IndexedDB 写入、messageCount>0
 
 **局限**：L2 用的是**构造 DOM**，证明「逻辑对」但不证明「真实页面选择器命中」。
-真实页面验证需 L3（CDP 接管已登录 Edge，需用户配合关一次浏览器）。
+真实页面验证需 L3。
+
+### 5.6 L3 真实页面验证（需用户一次性配合）
+
+登录态只在用户正在用的 Edge 里（33 进程、无调试端口，不能直接接管）。
+不擅自关用户浏览器。两条路，按侵入性排序：
+
+**路 A（推荐，零侵入）**：用户点 popup 的「一键自检并导出日志」，
+把 JSON 放到 `D:\ThreadLink-Tools\inbox\`，然后运行：
+```
+node D:\ThreadLink-Tools\l3-selftest-analyze.cjs
+```
+脚本自动判读 verdict / 选择器命中 / 消息角色 / 内容长度，并给出修正建议。
+
+**路 B（全自动，需关 Edge）**：先请用户关闭 Edge（会丢标签页状态），再用同一
+User Data（`C:\Users\16019\AppData\Local\Microsoft\Edge\User Data`）带
+`--remote-debugging-port` 启动调试实例（Edge 159 > 136 必须指定 `--user-data-dir`），
+Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
 
 ---
 

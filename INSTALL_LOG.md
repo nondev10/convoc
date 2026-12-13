@@ -21,6 +21,17 @@
 |---|---|---|---|---|---|
 | playwright-core | 1.66.0 | `D:\ThreadLink-Tools\node_modules\playwright-core` | 14 MB | L2 模拟用户操作，驱动系统 Edge 不下载 Chromium | mirrors.tencent.com/npm（最终成功） |
 
+**D:\ThreadLink-Tools\ 完整清单**（总计约 53 MB）：
+
+| 项 | 类型 | 用途 |
+|---|---|---|
+| `node_modules/playwright-core` | 依赖 (14M) | L2/L3 浏览器自动化引擎 |
+| `l2-test.cjs` | 脚本 | L2 UI + 消息协议全真测试（10 断言）|
+| `l2-scrape.cjs` | 脚本 | L2 完整抓取链路测试（5 断言，mock API）|
+| `l3-selftest-analyze.cjs` | 脚本 | L3 自检报告解析器（用户导出 JSON → 自动判读）|
+| `inbox/` | 目录 | 用户放自检报告的收件箱 |
+| `edge-e2e-profile*` | 测试 profile | 独立 Edge profile，不碰用户日常浏览器 |
+
 > 镜像记录：npmmirror / npm.taobao.org 在本机超时（HTTP 000）；
 > registry.npmjs.org 能连但下载 playwright-core 卡死（进程僵住，已杀）；
 > **mirrors.tencent.com/npm 成功（58s）**。后续优先用腾讯镜像。
