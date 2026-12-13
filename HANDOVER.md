@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-13 21:20
+> 最后核实：2026-12-13 23:40
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -317,6 +317,37 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
   脚本会自动导出千问登录态（以后免登录）、发测试消息、探测真实 DOM 选择器
   并写入 `inbox/qwen-dom-probe.json`。拿到探测结果即可修适配器（旧选择器
   `.chat-question-wrap` 等很可能已过期，需真实 DOM 确认）。
+
+**⑥ 千问登录态搬迁尝试（2026-12-13 深夜，结论：源头没有登录态，搬不了）**：
+- 用户提议「像元宝那样直接搬 cookie/session/token」。实测走不通，**不是方法问题，是源头问题**：
+- 用 headless 实例 + junction 指向日常 profile，CDP `Network.getAllCookies` 拿到 44 个 cookie，
+  其中千问/阿里 14 个（`isg`/`tfstk`/`xlly_s`/`_qk_bx_*` 反爬 token 全在）→ 导出 `login-state-qwen.json`。
+- 注入测试实例后**仍未登录**：发送按钮 `disabled:true`、页面出现「登录」、无 AI 回复。
+- 反过来直接打开**日常 profile** 的千问页确认：本身就是**未登录**（「登录」按钮 + 暂无对话）。
+  localStorage 47 项全是 sidebar 缓存（分组/对话列表），无任何 token/auth/session。
+- **结论**：日常 Edge 里的千问从未登录，没有可搬的凭证。要登录只能本人手机验证码/支付宝。
+- **下次别再试搬 cookie**——先确认源头 profile 是否登录，没有就别折腾。
+- 全程 headless（不置前）操作。**教训**：验证脚本里反复 `bringToFront()` 会把测试窗口弹到用户面前，
+  严重干扰使用。CDP 附加实例的 active tab 判断又依赖置前——两难。**以后验证一律 headless + 直接读库，
+  不用 popup 消息转发**（转发依赖 active tab，是弹窗根源）。
+
+**⑦ 元宝完整爬取（2026-12-13 深夜，含分组对话）—— 主力改为 API 直取**：
+- **发现「完整爬取一直没做完」的根因**：元宝有 3 类分组项目（Truth/TODO/Culture，共 50 条组内对话），
+  它们的对话**不在扁平列表** `conversation/list` 里，而在 `get-user-projects-with-convs` 的
+  `data.items[].conversation_list.list[]`。原 DOM 点击导航方案 100% 漏掉这 50 条。
+- **真实 API（L3 探测确认，2026-12-13）**：
+  - 扁平列表：`POST /api/user/agent/conversation/list` `{agentId,offset:40,limit,filterGoodQuestion}`
+  - 分组列表：`POST /api/v5/projectLogic/project/get-user-projects-with-convs`
+    `{offset:0,page_size:100,conv_count:200}` —— **conv_count=200 一次拿全全部组内对话**（实测 4/20/26 全返回）
+  - 消息详情：`POST /api/user/agent/conversation/detail` `{conversationId,agentId}` → `convs[]`
+    （响应层级两种都要兼容：直接 `{convs}` 与 `{data:{convs}}`；speaker=human/ai；
+    human 用 `speech`/`newPrompt`，ai 用 `speechesV2[].content[]` 取 `type=text`，**过滤 think/deepSearch 思考块**）
+- **实现**：新增 `src/migration/yuanbao-api.ts`（纯解析+fetch，可单测），`history-scraper.ts` 元宝分支
+  改为 `scrapeYuanbaoViaApi()` 优先；**原 DOM 点击链路一个字没删，保留为退化备用**（用户明确要求）。
+  API 整体失败才回退到 `fetchYuanbaoConversations`→`scrapeOneConversation`→DOM 点击。
+- **验证**：tsc 0 错误、33 单测全绿（新增 8 个锁分组/思考块过滤/层级兼容）、build 通过。
+  L3 端到端抓取**未最终确认**（被弹窗问题打断，见⑥教训）——下次用 headless + 直接读 IndexedDB 复验。
+- **改动前备份**：`extension/.bak/20261213-2308/history-scraper.ts`。
 
 ---
 
