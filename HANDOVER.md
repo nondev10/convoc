@@ -306,11 +306,17 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
 3. node D:/ThreadLink-Tools/l3-run.cjs
 ```
 
-**⑤ 千问现状（未跑通，卡登录）**：
+**⑤ 千问现状（未跑通，卡登录——非技术问题）**：
 - `www.qianwen.com` 直连通、content script 注入正常；`chat.qwen.ai`/`tongyi.aliyun.com` 直连超时。
-- 千问登录是**手机号+验证码 / 支付宝快捷**（passport.qianwen.com iframe），无扫码，
-  需用户本人操作。登录后才能拿到真实对话样本验证选择器
-  （旧选择器 `.chat-question-wrap` 等在 qwen.ai 首页 0 命中，是否过期待真实对话确认）。
+- 千问**强制登录**才能发消息：输入框填了内容后发送按钮仍 `disabled:true`，
+  匿名发送被产品策略禁止（已实测，非自动化操作问题）。
+- 登录是**手机号+验证码 / 支付宝快捷**（passport.qianwen.com iframe），无扫码，
+  必须用户本人手机配合。2026-12-13 深夜用户手机不在身边，无法完成 → 待办。
+- **待办工具已备好**：`D:\ThreadLink-Tools\qwen-login-and-test.cjs`。用户手机方便时：
+  启动测试实例 → 打开 www.qianwen.com → 手动登录（约 30s）→ 跑该脚本。
+  脚本会自动导出千问登录态（以后免登录）、发测试消息、探测真实 DOM 选择器
+  并写入 `inbox/qwen-dom-probe.json`。拿到探测结果即可修适配器（旧选择器
+  `.chat-question-wrap` 等很可能已过期，需真实 DOM 确认）。
 
 ---
 

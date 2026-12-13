@@ -33,6 +33,7 @@
 | `l3-cdp.cjs` | 脚本 | L3 正解：connectOverCDP 接管手动启动的调试 Edge，跑真实页面自检 |
 | `l3-cdp-reuse.cjs` | 脚本 | 复用已打开的元宝页跑自检（不导航，保留对话状态）|
 | `l3-run.cjs` | 脚本 | **L3 一键脚本**：注入登录态→打开对话→自检→判定（元宝端到端）|
+| `qwen-login-and-test.cjs` | 脚本 | 千问登录后一键导出登录态+探测真实 DOM（需用户手机配合登录一次）|
 | `login-state.cjs` | 脚本 | 登录态持久化：`save` 导出明文 Cookie，`load` 注入绕过 app-bound |
 | `login-state.json` | 数据 | 持久化的元宝登录 Cookie（24 个，含 hy_token，14.6KB）|
 | `diag-login.py` | 脚本 | 诊断原 profile 的 Cookie/代理/设备绑定状态 |
