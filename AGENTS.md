@@ -118,11 +118,17 @@
 8. **存储余量是硬约束。** E 盘曾只剩 2.2G（98%）；装包前查余量、用完记账。
 9. **代理（VPN）不稳定，网络一律走国内通道。** 装包优先腾讯镜像；下载卡了立刻换源不干等；
    全真测试用路由拦截让请求不出本机。详见 INSTALL_LOG.md 第五节。
-10. **L3 调试实例三铁律**（2026-12-13 实测）：① Edge 159 默认目录不能开调试端口，
+10. **L3 调试实例铁律**（2026-12-13 实测）：① Edge 159 默认目录不能开调试端口，
     用 junction 指原 profile（**别复制**，Device Bound Sessions 会让 Cookie 失效）；
     ② 大 profile 别用 launchPersistentContext（CDP 握手挂起），手动命令行起 Edge +
     `connectOverCDP`；③ `Unknown action` 若"部分 action 通、部分不通"，先
-    `chrome.runtime.reload()` 排除 SW 缓存旧代码，别急着改源码。详见 HANDOVER.md 5.7。
+    `chrome.runtime.reload()` 排除 SW 缓存旧代码；④ **必须 `--no-proxy-server`**
+    （本机代理让元宝 API 12s 超时，直连 0.9s）；⑤ 登录态用 `login-state.cjs`
+    save/load 明文 Cookie 持久化，不用每次扫码。详见 HANDOVER.md 5.7/5.8。
+11. **元宝 AI 正文嵌在 `.hyc-component-deep-search-agent` 内**——清理规则按子串删
+    `[class*="deep-search"]` 会连正文一起删，用户看到"AI 回复丢失"。
+    **改任何清理规则前，先确认正文不是嵌在被删容器内**（同 `[class*="reason"]` 坑）。
+    这类 bug 只有 L3 真实页面能发现，夹具测不出。详见 HANDOVER.md 5.8①。
 
 ---
 

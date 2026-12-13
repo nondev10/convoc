@@ -31,6 +31,11 @@
 | `l3-selftest-analyze.cjs` | 脚本 | L3 自检报告解析器（用户导出 JSON → 自动判读）|
 | `l3-real.cjs` | 脚本 | L3 尝试版（launchPersistentContext 直连大 profile，会挂起，保留参考）|
 | `l3-cdp.cjs` | 脚本 | L3 正解：connectOverCDP 接管手动启动的调试 Edge，跑真实页面自检 |
+| `l3-cdp-reuse.cjs` | 脚本 | 复用已打开的元宝页跑自检（不导航，保留对话状态）|
+| `l3-run.cjs` | 脚本 | **L3 一键脚本**：注入登录态→打开对话→自检→判定（元宝端到端）|
+| `login-state.cjs` | 脚本 | 登录态持久化：`save` 导出明文 Cookie，`load` 注入绕过 app-bound |
+| `login-state.json` | 数据 | 持久化的元宝登录 Cookie（24 个，含 hy_token，14.6KB）|
+| `diag-login.py` | 脚本 | 诊断原 profile 的 Cookie/代理/设备绑定状态 |
 | `inbox/` | 目录 | 自检报告 + L3 运行日志（`threadlink-real-*.json`、`l3-*-run-*.log`）|
 | `edge-e2e-profile*` | 测试 profile | 独立 Edge profile，不碰用户日常浏览器（L2 用）|
 | `edge-l3-real-profile` | profile 副本 (1.2G) | **失败方案残留**：复制原 profile 想带登录态，因 Device Bound Sessions 失效。可删，未删因安全策略拦删除 |

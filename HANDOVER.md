@@ -268,6 +268,50 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
 **要拿到真实对话提取结果**：需登录态。路 A（用户自己登录的 Edge 点自检按钮导出 JSON）
 是最省事的通道；路 B 要真实登录，得在调试实例里人工扫码一次（需用户配合）。
 
+### 5.8 L3 突破（2026-12-13 深夜）—— 登录态持久化 + 真实 bug 修复
+
+**结果：元宝端到端跑通。一个只有 L3 真实页面能发现的 bug 被抓到并修复。**
+
+**① 真实 bug：AI 回复丢失（已修）**
+- 现象：真实对话页 user+assistant 都在，但提取只拿到 user（`messageCount=1`）。
+- 根因：元宝把正文 `.hyc-common-markdown` 嵌在 `.hyc-component-deep-search-agent`
+  容器内；清理规则按子串删 `[class*="deep-search"]`，连正文一起删掉，
+  `content.trim()` 把空的 AI 消息过滤了。与之前 `[class*="reason"]` 误删同类。
+- 修复：`yuanbao.ts` extractContent 改为**先抓取正文节点保护起来，再清理**。
+- 回归测试：`yuanbao-extract.test.ts` 补了 deep-search 嵌套 case（25 tests 全绿）。
+- L3 复验证据：修复前 `messageCount=1/roles=[user]` → 修复后
+  `messageCount=2/roles=[user,assistant]/previews=[...,"2"]`。
+
+**② 登录态持久化（可复用，不用每次扫码）**
+- 工具：`D:\ThreadLink-Tools\login-state.cjs`
+  - `save`：CDP `Network.getAllCookies` 导出**已解密明文** Cookie → `login-state.json`（14.6KB）
+  - `load`：新实例 CDP `Network.setCookies` 注入 → 绕过 app-bound 加密，登录态恢复
+- 一次扫码导出后，之后每次 L3 只需「启动实例 → load → l3-run.cjs」，无需再扫。
+
+**③ 一劳永逸：必须 `--no-proxy-server`**
+- 本机代理 127.0.0.1:5709 极慢（元宝 API 12s 才传 4KB），直连 0.9s。
+- Edge 继承系统代理 → 元宝"服务异常"→ 消息渲染不出来。启动参数加 `--no-proxy-server`。
+
+**④ 一键脚本**：`l3-run.cjs [对话URL]`
+- 注入登录态 → 打开真实对话 → 等消息气泡（含服务异常重试）→ popup 自检 → 落报告。
+- 判定：verdict=ok 且 messageCount>=2 且含 assistant 才算通过。
+
+**标准 L3 流程（元宝）**：
+```
+1. msedge.exe --remote-debugging-port=9223 --user-data-dir=D:/ThreadLink-Tools/edge-e2e-login \
+     --no-proxy-server --disable-gpu --disable-dev-shm-usage \
+     --load-extension=E:/Desktop/ThreadLink/extension/dist \
+     --disable-extensions-except=E:/Desktop/ThreadLink/extension/dist about:blank
+2. node D:/ThreadLink-Tools/login-state.cjs load
+3. node D:/ThreadLink-Tools/l3-run.cjs
+```
+
+**⑤ 千问现状（未跑通，卡登录）**：
+- `www.qianwen.com` 直连通、content script 注入正常；`chat.qwen.ai`/`tongyi.aliyun.com` 直连超时。
+- 千问登录是**手机号+验证码 / 支付宝快捷**（passport.qianwen.com iframe），无扫码，
+  需用户本人操作。登录后才能拿到真实对话样本验证选择器
+  （旧选择器 `.chat-question-wrap` 等在 qwen.ai 首页 0 命中，是否过期待真实对话确认）。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
