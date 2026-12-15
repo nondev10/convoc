@@ -351,7 +351,14 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
   改为 `scrapeYuanbaoViaApi()` 优先；**原 DOM 点击链路一个字没删，保留为退化备用**（用户明确要求）。
   API 整体失败才回退到 `fetchYuanbaoConversations`→`scrapeOneConversation`→DOM 点击。
 - **验证**：tsc 0 错误、33 单测全绿（新增 8 个锁分组/思考块过滤/层级兼容）、build 通过。
-  L3 端到端抓取**未最终确认**（被弹窗问题打断，见⑥教训）——下次用 headless + 直接读 IndexedDB 复验。
+  - **L3 端到端已确认可用（2026-12-15，Chrome 环境）**：脚本 `D:\ThreadLink-Tools\l3-chrome-verify2.cjs`。
+    实测写入 **192→215 对话、1448 消息（730 user / 718 assistant）、0 错误**；URL 三段式正确。
+    分组 API 实测 3 组 Truth(4)/TODO(20)/Culture(26)=50 条全拿到；分组内对话 detail 实测
+    「诗歌艺术水平分析」8 条消息（4 AI+4 human）、AI 正文 2999 字正确提取（思考块已过滤）。
+    全量 2381 条未跑完（每条约 1-2s，需 30-60min），但链路与分组路径均已实证。
+  - **L3 关键突破**：`chrome.tabs.sendMessage(tabId, ...)` 直接指定元宝 tab，绕开 background 的
+    `forwardToActiveTab` active 判断（headless 下 popup 是 active，导致 "Receiving end does not exist"）。
+    `get_scrape_status` 返回结构多套一层：`{success, data:{active, progress:{status,total,scraped...}}}`。
 - **改动前备份**：`extension/.bak/20261213-2308/history-scraper.ts`。
 
 ### 5.9 🚨 Edge profile 被重置事故（2026-12-14）—— 以后一律用 Chrome

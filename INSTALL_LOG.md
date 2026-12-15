@@ -19,7 +19,13 @@
 
 | 名称 | 版本 | 安装位置 | 体积 | 用途 | 来源/镜像 |
 |---|---|---|---|---|---|
-| playwright-core | 1.66.0 | `D:\ThreadLink-Tools\node_modules\playwright-core` | 14 MB | L2 模拟用户操作，驱动系统 Edge 不下载 Chromium | mirrors.tencent.com/npm（最终成功） |
+| playwright-core | 1.66.0 | `D:\ThreadLink-Tools\node_modules\playwright-core` | 14 MB | L2 模拟用户操作 | mirrors.tencent.com/npm（最终成功）|
+| **Chrome for Testing** | **159.0.8154.59** | `D:\ThreadLink-Tools\chrome159\chrome-win64\` | 620 MB（解压后）| **L2/L3 唯一指定浏览器**（2026-12-15 起，取代 Edge）| npmmirror CDN，MD5 校验通过 |
+
+> **Chrome 下载方法论（血泪，详见工作区 memory 2026-12-15）**：npmmirror 单连接限流 ~12KB/s；
+> 系统代理 127.0.0.1:11886 是瓶颈。正解：`aria2c -x16 -s16 -k2M --checksum=md5=...` 走代理 16 线程
+> （~400KB/s，10 分钟下完），**一次成型不中途停、不混用 curl 拼接**（拼接会导致 MD5 不符）。
+> 压缩包 `chrome-win64.zip` (208MB, MD5 `669b63db...`) 保留可复用。
 
 **D:\ThreadLink-Tools\ 完整清单**（总计约 53 MB）：
 
@@ -40,7 +46,9 @@
 | `inbox/` | 目录 | 自检报告 + L3 运行日志（`threadlink-real-*.json`、`l3-*-run-*.log`）|
 | `edge-e2e-profile*` | 测试 profile | 独立 Edge profile，不碰用户日常浏览器（L2 用）|
 | `edge-l3-real-profile` | profile 副本 (1.2G) | **失败方案残留**：复制原 profile 想带登录态，因 Device Bound Sessions 失效。可删，未删因安全策略拦删除 |
-| `edge-l3-link` | Junction | 指向原 User Data 的链接（路径是 D 盘、数据是原 profile）。L3 调试用；安全策略视为非空目录无法删除，保留无害 |
+| `edge-l3-link` | Junction | ⚠️ **废弃且危险**：指向日常 Edge profile 的链接，2026-12-14 触发"未知应用操控"导致 profile 重置。保留仅为安全策略无法删除，**永不使用** |
+| `chrome159/` | Chrome for Testing 159 | ✅ **现役 L2/L3 浏览器**：`chrome-win64\chrome.exe` + 独立 profile（`test-profile`/`l3profile`），headless + CDP 9123 端口，绝不碰日常 Edge |
+| `l3-chrome-verify2.cjs` | 脚本 | ✅ **L3 正解**：Chrome headless + `chrome.tabs.sendMessage` 指定 tab id（绕开 active tab），触发抓取 + 直读 IndexedDB，无弹窗 |
 
 > L3 存储账：新增 `edge-l3-real-profile` 约 1.2G（D 盘，副本失败方案），
 > 加 junction（0 字节）。D 盘仍余 43G，无压力。两份残留均可安全删除，
