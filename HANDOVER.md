@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-14 19:15
+> 最后核实：2026-12-15 15:35
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -20,7 +20,9 @@
 
 ```
 extension/     Chrome MV3 扩展。唯一有实际功能的产品。★ 主战场
-client/        Tauri 2 + Vue3 桌面端。MVP 骨架，功能极简，基本停滞
+client/        Tauri 2 + Vue3 桌面端。2026-12-15 已成功编译运行（详见 §5.10）；
+               但功能仍是 MVP：会话列表/详情/导入导出/基础搜索，
+               统计分析·可视化·检索**尚未实现**（README 说的是规划，不是现状）
 website/       静态官网。基础可用
 docs/ log/ .legacy/    历史文档堆积区，多数已过期，别信
 ```
@@ -390,6 +392,25 @@ Cookie / 收藏 / 历史 / 密码未受影响。
 2. **禁止 `bringToFront()`**：验证脚本一律 headless + 直接读 IndexedDB，弹窗打断用户曾招致强烈不满。
 3. 需要真实登录态时：让用户在 Chrome 登录一次 → `login-state.cjs` 导出明文 Cookie → 注入测试实例。
 4. 反复 reload 扩展会污染调试实例状态（`Unknown action` / 消息通道失效），干净重启实例而非硬调。
+
+### 5.10 Tauri 桌面端启动成功（2026-12-15）—— 环境变量是硬门槛
+
+`client/` 已能编译运行（`threadlink-desktop.exe`，窗口正常），但**功能仍是 MVP**：
+只有会话列表/详情、JSON/MD/CSV 导入导出、标题基础搜索。**统计分析/词云/可视化/跨平台检索
+一行代码都没有**（README 里写的是规划）。用户口中的"后端/分析端"目前等于空壳。
+
+**启动命令（PowerShell，两个环境变量缺一不可）**：
+```powershell
+$env:Path = "D:\Scoop\apps\mingw-winlibs\current\mingw64\bin;$env:Path"   # MinGW 系统库
+$env:CARGO_TARGET_DIR = "D:\ThreadLink-Tools\cargo-target\threadlink-client"  # 编译缓存在 D 盘
+cd E:\Desktop\ThreadLink\client; npm run tauri
+```
+三个坑（详见 INSTALL_LOG.md）：① Rust GNU target 需完整 MinGW-w64（Rust 自带的不够）；
+② E 盘只剩 1.6G，target 已移到 D 盘；③ 移动 target 后须删 `build/tauri-*` 等产物，
+否则 build script 记着旧 E 盘路径报 `failed to read permissions`。
+
+**数据现状**：客户端 WebView2 用独立 IndexedDB，和扩展/Chrome 测试 profile 的数据**不通**。
+先前 Chrome 抓取的 1448 条消息在 `chrome159/l3profile`，要看得先导出 JSON 再走客户端 import。
 
 ---
 

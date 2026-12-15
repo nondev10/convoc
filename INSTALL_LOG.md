@@ -27,6 +27,29 @@
 > （~400KB/s，10 分钟下完），**一次成型不中途停、不混用 curl 拼接**（拼接会导致 MD5 不符）。
 > 压缩包 `chrome-win64.zip` (208MB, MD5 `669b63db...`) 保留可复用。
 
+**Rust / Tauri（client 桌面端，2026-12-15）**：
+
+| 名称 | 版本 | 位置 | 用途 |
+|---|---|---|---|
+| Rust toolchain | 1.97.1 `x86_64-pc-windows-gnu` | `D:\Rust\.rustup`（rustup home 在 D 盘）| Tauri 桌面端编译 |
+| MinGW-w64（完整工具链）| WinLibs GCC 16.2 / Binutils 2.42 | `D:\Scoop\apps\mingw-winlibs\current\mingw64\`（961 MB 解压）| GNU target 链接（含 crt2.o/libkernel32.a 系统库）|
+
+> **Tauri 编译坑（务必记住，2026-12-15 实测，折腾了 1 小时）**：本机 Rust 是 GNU target，但系统没装 MinGW-w64。
+> 直接 `npm run tauri` 先报 `dlltool.exe: program not found`；把 Rust 自带的
+> `...\bin\self-contained\`（只有 dlltool/ld/gcc 三个 exe）加进 PATH 后又报 `ld: cannot find crt2.o / -lkernel32`
+> ——因为**缺系统库**。**正解 = 装完整 MinGW-w64**：
+> ① scoop 默认走 GitHub release 会因代理失败 → 先用 `ghfast.top` 镜像前缀 + aria2 8 线程 + manifest 里的
+> SHA256 校验，把 105MB 包下到 `D:\Scoop\cache\mingw-winlibs#...#0a329fd.7z`；
+> ② `scoop install` 会卡在联网更新 bucket → 直接用 7z.exe 手动解压包到
+> `D:\Scoop\apps\mingw-winlibs\16.2.0-14.0.0-r1\`（scoop 标准目录布局），再建 `current` junction 指过去；
+> ③ 编译前用 **PowerShell** `$env:Path` 前置 `...\current\mingw64\bin`（分号格式，Git Bash 的 POSIX PATH 传不进 Windows 子进程）。
+> 首次编译下载 ~200 crate（rsproxy-sparse），之后增量。
+> **磁盘约束（硬）**：E 盘 2026-12-15 只剩 65MB（100%），编译到 356/364 时报
+> `No space left on device`。**已把 `src-tauri/target`（3.26GB）整个移到
+> `D:\ThreadLink-Tools\cargo-target\threadlink-client\`**，之后编译必须设环境变量
+> `CARGO_TARGET_DIR=D:\ThreadLink-Tools\cargo-target\threadlink-client`（PowerShell `$env:`，别用 Git Bash PATH），
+> 否则会在 E 盘重建 target 再次撑满。**每次 Tauri 编译前都要设这两个环境变量**（PATH + CARGO_TARGET_DIR）。
+
 **D:\ThreadLink-Tools\ 完整清单**（总计约 53 MB）：
 
 | 项 | 类型 | 用途 |
