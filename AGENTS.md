@@ -118,14 +118,24 @@
 8. **存储余量是硬约束。** E 盘曾只剩 2.2G（98%）；装包前查余量、用完记账。
 9. **代理（VPN）不稳定，网络一律走国内通道。** 装包优先腾讯镜像；下载卡了立刻换源不干等；
    全真测试用路由拦截让请求不出本机。详见 INSTALL_LOG.md 第五节。
-10. **L3 调试实例铁律**（2026-12-13 实测）：① Edge 159 默认目录不能开调试端口，
-    用 junction 指原 profile（**别复制**，Device Bound Sessions 会让 Cookie 失效）；
-    ② 大 profile 别用 launchPersistentContext（CDP 握手挂起），手动命令行起 Edge +
-    `connectOverCDP`；③ `Unknown action` 若"部分 action 通、部分不通"，先
-    `chrome.runtime.reload()` 排除 SW 缓存旧代码；④ **必须 `--no-proxy-server`**
-    （本机代理让元宝 API 12s 超时，直连 0.9s）；⑤ 登录态用 `login-state.cjs`
-    save/load 明文 Cookie 持久化，不用每次扫码。详见 HANDOVER.md 5.7/5.8。
-11. **元宝 AI 正文嵌在 `.hyc-component-deep-search-agent` 内**——清理规则按子串删
+10. **🚨 绝对禁止用 junction 指向用户日常 Edge profile 开调试/headless 实例**
+    （2026-12-14 惨痛教训，优先级高于一切）：Edge 159 的"未知应用操控"防护会检测到
+    junction + 调试端口/headless 的组合，直接把 profile **重置为默认**，用户 5 个标签页组
+    + 24 标签页的会话被重建。分组命令流损坏后**不可恢复**，Cookie/收藏/历史虽还在，但分组
+    永久丢失。→ **以后所有 L2/L3 浏览器测试一律改用 Chrome（独立 profile），永不碰日常 Edge**。
+    需要日常浏览器的登录态时，让用户在 Chrome 里登录一次再导出 Cookie，不要去接管 Edge。
+    若已触发：立即停止启停 Edge；原始会话文件备份在
+    `D:\ThreadLink-Tools\inbox\profile-rescue-20261214\`，勿删。
+11. **L3 调试实例铁律**（2026-12-13 实测；其中①②已被第 10 条推翻，仅存档）：
+    ① ~~Edge 默认目录用 junction 指原 profile~~ ← **废弃，会触发防护，见第 10 条**；
+    改用手写独立 profile + Cookie 注入。② ~~复制 profile Cookie 失效~~（Device Bound
+    Sessions 属实，但解法改为 CDP 导出明文 Cookie 而非 junction）；
+    ③ 大 profile 别用 launchPersistentContext（CDP 握手挂起），手动命令行起浏览器 +
+    `connectOverCDP`；④ `Unknown action` 若"部分 action 通、部分不通"，先
+    `chrome.runtime.reload()` 排除 SW 缓存旧代码；⑤ **必须 `--no-proxy-server`**
+    （本机代理让元宝 API 12s 超时，直连 0.9s）；⑥ 登录态用 `login-state.cjs`
+    save/load 明文 Cookie 持久化，不用每次扫码。详见 HANDOVER.md 5.7/5.8/5.9。
+12. **元宝 AI 正文嵌在 `.hyc-component-deep-search-agent` 内**——清理规则按子串删
     `[class*="deep-search"]` 会连正文一起删，用户看到"AI 回复丢失"。
     **改任何清理规则前，先确认正文不是嵌在被删容器内**（同 `[class*="reason"]` 坑）。
     这类 bug 只有 L3 真实页面能发现，夹具测不出。详见 HANDOVER.md 5.8①。

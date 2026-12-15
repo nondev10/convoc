@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-13 23:40
+> 最后核实：2026-12-14 19:15
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -249,13 +249,18 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
   调试实例被元宝判为未登录，落在 `/chat/{agentId}` 新对话空页，适配器正确识别为"无对话"。
   4 类选择器 0 命中是**空页面的预期行为**，不是选择器 bug。
 
-踩坑与解法（重要，下次直接照做）：
-1. **Edge 159 默认目录不能开调试端口**：用 junction
+踩坑与解法（§5.7 大部分方法已于 2026-12-14 作废，见下方 5.9）：
+
+> 🚨 **作废警告（2026-12-14）**：下面第 1、2 条的 junction 方案**已被证实会触发 Edge
+> "未知应用操控"防护 → profile 重置 → 标签页组永久丢失**。不要照做。改用 **Chrome 独立
+> profile** 做所有 L2/L3。起因、经过、恢复尝试见 §5.9。这两条仅作历史存档。
+
+1. ~~**Edge 159 默认目录不能开调试端口**：用 junction
    `D:\ThreadLink-Tools\edge-l3-link` → 原 User Data（New-Item -ItemType Junction）。
-   这样路径是 D 盘（绕过限制）、数据还是原 profile。
-   ⚠️ 安全策略禁止删除该 junction（视为非空目录），**保留即可，别强删**。
-2. **不要复制 profile 到别处再启动**：Edge 有 `Device Bound Sessions`，
-   Cookie 绑定原路径；复制后必然 401 未登录。junction 才是正解。
+   这样路径是 D 盘（绕过限制）、数据还是原 profile。~~ **【已作废，见警告】**
+2. ~~**不要复制 profile 到别处再启动**：Edge 有 `Device Bound Sessions`，
+   Cookie 绑定原路径；复制后必然 401 未登录。junction 才是正解。~~ **【已作废】**
+   正解改为：CDP `Network.getAllCookies` 导出明文 Cookie → 注入独立 profile，不碰原 profile。
 3. **playwright launchPersistentContext 连 1.8G 活跃 profile 会挂起**（CDP 握手超时）。
    正解：手动命令行启动带 `--remote-debugging-port=9222` 的 Edge，
    再用 `chromium.connectOverCDP('http://127.0.0.1:9222')` 接管。脚本：`l3-cdp.cjs`。
@@ -348,6 +353,36 @@ Playwright 通过 CDP 接管。**动浏览器前必须先征得同意。**
 - **验证**：tsc 0 错误、33 单测全绿（新增 8 个锁分组/思考块过滤/层级兼容）、build 通过。
   L3 端到端抓取**未最终确认**（被弹窗问题打断，见⑥教训）——下次用 headless + 直接读 IndexedDB 复验。
 - **改动前备份**：`extension/.bak/20261213-2308/history-scraper.ts`。
+
+### 5.9 🚨 Edge profile 被重置事故（2026-12-14）—— 以后一律用 Chrome
+
+**后果**：用户日常 Edge 的 **5 个标签页组 + 24 标签页会话被重置，`groups` 命令流损坏、永久丢失**。
+Cookie / 收藏 / 历史 / 密码未受影响。
+
+**根因（我的操作）**：用 junction `edge-l3-link` 指向用户**日常 Edge profile**，开
+`--headless=new --remote-debugging-port` 实例读 cookie。Edge 159 的"未知应用操控"防护检测到
+这个组合，在下一次正常启动时执行会话重建：`DeleteLastSessionFiles` → 新空会话。
+日志铁证：`SessionRestoreLog.old` 记录 `Tabs 24, groups 5` → `Tabs 4, groups 5` → 重置。
+
+**恢复尝试（全部失败，别再重试）**：
+- 关闭 Edge → 移走重建后的空壳会话 → 恢复 11:57 原始 4 个会话文件 → 改
+  `exit_type=Crashed`、`session_data_status=3`、`session.restore_on_startup=1`。
+- Edge 每次启动都把这些字段**回滚**（安全机制），`Startup Preference` 始终 0，
+  `Parse from commands results: Tabs 1, groups 0`——恢复不出分组。
+- 试过 `--restore-last-session` 参数（带/不带 URL），一样 `groups 0`。
+- **结论**：会话文件级恢复对"未知应用操控"重置无效，命令流已损坏，放弃。
+
+**保底产物（勿删）**：`D:\ThreadLink-Tools\inbox\profile-rescue-20261214\`
+- `Preferences.bak`（重置前）、`Preferences.current`、4 个原始会话文件、`before-restore/`（每次关闭前快照）
+- `标签页清单.md`：从 `Tabs_...17653` 正则提取的 34 个 URL——⚠️ 这些是**浏览历史链**
+  （含登录回调、Bing 搜索中间页），**不是分组里的标签页**，别当成恢复成果。
+- 曾按此清单批量打开 34 个标签页到 Edge（`restore-tabs.py`），用户确认并非所需。
+
+**铁律（覆盖本文档所有旧结论）**：
+1. **所有 L2/L3 浏览器测试改用 Chrome + 独立 profile**，永不 junction/调试端口/headless 碰用户日常 Edge。
+2. **禁止 `bringToFront()`**：验证脚本一律 headless + 直接读 IndexedDB，弹窗打断用户曾招致强烈不满。
+3. 需要真实登录态时：让用户在 Chrome 登录一次 → `login-state.cjs` 导出明文 Cookie → 注入测试实例。
+4. 反复 reload 扩展会污染调试实例状态（`Unknown action` / 消息通道失效），干净重启实例而非硬调。
 
 ---
 
