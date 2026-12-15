@@ -393,21 +393,34 @@ Cookie / 收藏 / 历史 / 密码未受影响。
 3. 需要真实登录态时：让用户在 Chrome 登录一次 → `login-state.cjs` 导出明文 Cookie → 注入测试实例。
 4. 反复 reload 扩展会污染调试实例状态（`Unknown action` / 消息通道失效），干净重启实例而非硬调。
 
-### 5.10 Tauri 桌面端启动成功（2026-12-15）—— 环境变量是硬门槛
+### 5.10 Tauri 桌面端（2026-12-15）—— 能编译但白屏；简单版本是 Vite
 
-`client/` 已能编译运行（`threadlink-desktop.exe`，窗口正常），但**功能仍是 MVP**：
-只有会话列表/详情、JSON/MD/CSV 导入导出、标题基础搜索。**统计分析/词云/可视化/跨平台检索
-一行代码都没有**（README 里写的是规划）。用户口中的"后端/分析端"目前等于空壳。
+**复盘教训**：接手时没先确认"最简单可用解法"，直接冲 Tauri 全量编译，折腾 1 小时
+（MinGW / E盘满 / 路径迁移）才编译出来，结果**窗口白屏**。而 `npm run dev`（Vite 浏览器版）
+一开始就能正常渲染（截图为证）。client git 只有 initial MVP 一个 commit，**没有"更简单的旧版本"**——
+用户记忆里"跑得通的简单版本"就是 `npm run dev`。**以后要跑 client 界面，优先 `npm run dev`，别碰 Tauri。**
 
-**启动命令（PowerShell，两个环境变量缺一不可）**：
+`client/` 功能仍是 MVP：只有会话列表/详情、JSON/MD/CSV 导入导出、标题基础搜索。
+**统计分析/词云/可视化/跨平台检索一行代码都没有**（README 写的是规划）。用户口中的
+"后端/分析端"目前等于空壳。
+
+**启动命令**：
 ```powershell
 $env:Path = "D:\Scoop\apps\mingw-winlibs\current\mingw64\bin;$env:Path"   # MinGW 系统库
-$env:CARGO_TARGET_DIR = "D:\ThreadLink-Tools\cargo-target\threadlink-client"  # 编译缓存在 D 盘
 cd E:\Desktop\ThreadLink\client; npm run tauri
 ```
+只需 PATH 一个环境变量（**不再需要 CARGO_TARGET_DIR**）：项目内 `src-tauri\target` 已建 junction
+指向 D 盘缓存目录，从项目路径即可访问 exe，无硬编码环境变量。
 三个坑（详见 INSTALL_LOG.md）：① Rust GNU target 需完整 MinGW-w64（Rust 自带的不够）；
-② E 盘只剩 1.6G，target 已移到 D 盘；③ 移动 target 后须删 `build/tauri-*` 等产物，
+② E 盘只剩 1.6G，target 已移到 D 盘并用 junction 接回；③ 初次迁移后须删 `build/tauri-*` 等产物，
 否则 build script 记着旧 E 盘路径报 `failed to read permissions`。
+
+**⚠️ 白屏问题（未修，2026-12-15）**：Tauri 窗口打开是纯白，但 `npm run dev`（Vite 浏览器版）正常。
+试过给 vite.config 加 `base: './'`、去掉 HTML 里的 CSP meta，**均无效**（注意：exe 编译时把 dist 嵌进二进制，
+改磁盘 dist 必须重新跑 `npm run tauri` 才生效，直接跑旧 exe 不算验证）。已放弃修复——
+因为 client 本来就是空壳，修好白屏也只是个空界面，不值得。**前端文件已 git checkout 还原到 initial 状态，
+dist 已重建回原样，无残留改动。** 真要修白屏，方向是配 `tauri.conf.json` 的 `beforeDevCommand`
++ `devUrl` 让 dev 模式走 Vite server，而不是静态 dist（未验证）。
 
 **数据现状**：客户端 WebView2 用独立 IndexedDB，和扩展/Chrome 测试 profile 的数据**不通**。
 先前 Chrome 抓取的 1448 条消息在 `chrome159/l3profile`，要看得先导出 JSON 再走客户端 import。

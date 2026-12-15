@@ -46,9 +46,10 @@
 > 首次编译下载 ~200 crate（rsproxy-sparse），之后增量。
 > **磁盘约束（硬）**：E 盘 2026-12-15 只剩 65MB（100%），编译到 356/364 时报
 > `No space left on device`。**已把 `src-tauri/target`（3.26GB）整个移到
-> `D:\ThreadLink-Tools\cargo-target\threadlink-client\`**，之后编译必须设环境变量
-> `CARGO_TARGET_DIR=D:\ThreadLink-Tools\cargo-target\threadlink-client`（PowerShell `$env:`，别用 Git Bash PATH），
-> 否则会在 E 盘重建 target 再次撑满。**每次 Tauri 编译前都要设这两个环境变量**（PATH + CARGO_TARGET_DIR）。
+> `D:\ThreadLink-Tools\cargo-target\threadlink-client\`**。
+> **消除硬编码（2026-12-15 当日修好）**：项目内 `client\src-tauri\target` 已建 **junction** 指向 D 盘该目录，
+> 因此**不再需要 `CARGO_TARGET_DIR` 环境变量**——直接 `npm run tauri` 即走 D 盘缓存（实测增量编译 4.55s）。
+> **只剩 PATH 一个环境变量要设**（MinGW）。此 junction 是编译缓存目录，与 Edge profile 那个危险 junction 完全不同，安全。
 
 **D:\ThreadLink-Tools\ 完整清单**（总计约 53 MB）：
 
@@ -106,13 +107,37 @@
 | npm | 10.9.9 | 系统 | 包管理 |
 | Microsoft Edge | — | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` | 全真测试目标浏览器（Chromium 核） |
 
-## 四、磁盘基线
+## 四、工作区外产物登记（2026-12-15 新增，用户明确要求）
+
+> **规则**：凡在工作区 `E:\Desktop\ThreadLink\` 之外产生的文件/目录，一律登记在这里。
+> 之前的漏洞：只登记了"安装的软件"，没登记"产生的文件"。本节补齐。
+> 以下均为**本轮（12-15）产生**；`D:\ThreadLink-Tools\edge-e2e-*`、`edge-l3-*`
+> 是更早的 Edge 事故遗留，不属于本轮。
+
+| 产物 | 路径 | 体积 | 用途 | 可删? |
+|---|---|---|---|---|
+| Chrome 159 解压 | `D:\ThreadLink-Tools\chrome159\chrome-win64\` | 440 MB | L2/L3 唯一指定浏览器 | ❌ 保留 |
+| Chrome 原始 zip | `D:\ThreadLink-Tools\chrome-download\chrome-win64.zip` | 208 MB | 重装用（MD5 `669b63db...`）| ✅ 可删（省空间）|
+| Chrome L3 profile | `D:\ThreadLink-Tools\chrome159\l3profile\` | 70 MB | 元宝抓取数据（1448 条消息）| ⚠️ 含数据，慎删 |
+| Chrome 测试 profile | `D:\ThreadLink-Tools\chrome159\test-profile\`、\shot-profile\ | <1 MB | CDP/截图临时 | ✅ 可删 |
+| Rust 编译 target | `D:\ThreadLink-Tools\cargo-target\threadlink-client\` | 6.45 GB | Tauri 编译缓存（项目内 junction 指向此处）| ✅ 可删（删后重编 10 分钟）|
+| MinGW-w64 解压 | `D:\Scoop\apps\mingw-winlibs\16.2.0-14.0.0-r1\` | 1.0 GB | GNU target 链接工具链 | ❌ 保留 |
+| MinGW 原始 7z | `D:\Scoop\cache\mingw-winlibs#...#0a329fd.7z` | 105 MB | scoop 重装缓存 | ✅ 可删 |
+| 截图/探测 JSON | `D:\ThreadLink-Tools\inbox\`（`vite-page.png`、`client-screen.png`、`_cfc.json`、`_mirror*.json` 等）| <2 MB | 诊断取证 | ✅ 可删 |
+| 验证脚本 | `D:\ThreadLink-Tools\l3-chrome-verify*.cjs` 等 | <100 KB | L3 验证复用 | 保留（可复用）|
+
+> **产物偏离修正**：曾因 E 盘满把 `src-tauri/target` 迁到 D 盘并用 `CARGO_TARGET_DIR` 环境变量，
+> 导致 exe 产物"偏离"项目路径。已改为项目内 `src-tauri\target` **junction** 指向 D 盘，
+> 现在从项目路径即可访问 exe，无需环境变量。
+
+## 五、磁盘基线（2026-12-15 15:40 实测）
 
 | 盘符 | 容量 | 已用 | 剩余 | 占用率 |
 |---|---|---|---|---|
-| C: | 111G | 105G | 5.64G | 95% |
-| D: | 255G | 211G | 43.56G | 83% |
-| E: | 83G | 80.6G | 2.16G | 97% |
+| C: | 111G | 105G | ~6G | 95% |
+| D: | 256G | 223G | 33G | 88% |
+| E: | 83G | 81.4G | 1.6G | 99% |
 
 > 决策：不下载 Playwright 自带 Chromium（数百 MB），用 `playwright-core`
-> 直接驱动系统 Edge，新增体积控制在个位数 MB。
+> 直接驱动系统 Edge。Chrome for Testing 已独立装 D 盘（见第二节）。
+> **E 盘已 99%（1.6G）是硬约束**——别在 E 盘放大文件（Tauri target 已因此迁 D 盘）。
