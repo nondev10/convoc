@@ -415,12 +415,28 @@ cd E:\Desktop\ThreadLink\client; npm run tauri
 ② E 盘只剩 1.6G，target 已移到 D 盘并用 junction 接回；③ 初次迁移后须删 `build/tauri-*` 等产物，
 否则 build script 记着旧 E 盘路径报 `failed to read permissions`。
 
-**⚠️ 白屏问题（未修，2026-12-15）**：Tauri 窗口打开是纯白，但 `npm run dev`（Vite 浏览器版）正常。
-试过给 vite.config 加 `base: './'`、去掉 HTML 里的 CSP meta，**均无效**（注意：exe 编译时把 dist 嵌进二进制，
-改磁盘 dist 必须重新跑 `npm run tauri` 才生效，直接跑旧 exe 不算验证）。已放弃修复——
-因为 client 本来就是空壳，修好白屏也只是个空界面，不值得。**前端文件已 git checkout 还原到 initial 状态，
-dist 已重建回原样，无残留改动。** 真要修白屏，方向是配 `tauri.conf.json` 的 `beforeDevCommand`
-+ `devUrl` 让 dev 模式走 Vite server，而不是静态 dist（未验证）。
+**⚠️ 白屏问题（深度排查 2026-12-15，根因锁定为 WebView2 环境，非项目代码）**：
+Tauri 窗口纯白，但 `npm run dev`（Vite 浏览器版）正常。本轮做了系统性二分排查（不要再重复）：
+
+| 排查项 | 结论 |
+|---|---|
+| dist 前端产物 | ✅ 用 Chrome 159 打开 `vite preview` 的 dist，渲染完全正常、无 JS 错误 → 前端代码没坏 |
+| exe 内嵌资源 | ✅ release/debug exe 内确有新 dist 资源名（`index-PXBCwJqy.js` 等）→ 不是旧产物 |
+| `base:'./'` / 去 CSP meta / 绝对路径 | ❌ 全试过无效 → 不是路径/CSP 问题 |
+| 缺 `custom-protocol` feature | 已补上（Cargo.toml 加 `[features] custom-protocol`），release 用 `tauri://localhost` 协议；仍未解决 → 不是主因 |
+| devUrl IPv4/IPv6 | Vite 默认只听 `[::1]`，曾疑 `localhost` 解析 IPv4 连不上；改 `--host 0.0.0.0` 后 tauri dev 能连上，仍白屏 → 不是主因 |
+| tauri.conf 缺 `devUrl`/`beforeDevCommand` | 用 `-c '{"build":{"devUrl":"http://127.0.0.1:1420"}}'` + 手动起 Vite + `tauri dev --no-watch`，最标准方式 → **仍白屏** |
+| **纯静态 HTML 对照** | ⚠️ **把 index.html 换成无 JS/CSP 的纯 HTML（红底文字），Tauri 窗口依然纯白** → 铁证：WebView2 根本没加载任何页面 |
+| CDP 调试通道 | WebView2 端口能连但所有命令超时、页面 URL 为空 → WebView2 渲染进程无响应 |
+
+**最终判断**：白屏不是 ThreadLink 代码问题，是**这台机器上 WebView2 运行时（158.0.4370.61）
+在该 Tauri 应用里无法导航/渲染任何内容**（连纯静态 HTML 都不显示）。`npm run dev` 用的是 Chrome
+独立环境，所以正常。可能的后续方向：① 换 WebView2 Runtime 版本 / 重装；② 改用 Tauri 的 WRY 其他后端；
+③ 放弃 Tauri 桌面壳，直接把 Vite 版作为交付形态。**已放弃继续修**——client 是空壳，且环境层面问题不值得深挖。
+
+本轮文件状态：`src/index.html` 已 `git checkout` 还原；`index.html`（根）已还原原文；
+`dist` 已用还原后的 index 重建；`Cargo.toml` 保留 `custom-protocol` feature（合理修复，无害）。
+诊断脚本/截图/日志/exe 备份均在 `D:\ThreadLink-Tools\`，已登记 INSTALL_LOG.md 第四节。
 
 **数据现状**：客户端 WebView2 用独立 IndexedDB，和扩展/Chrome 测试 profile 的数据**不通**。
 先前 Chrome 抓取的 1448 条消息在 `chrome159/l3profile`，要看得先导出 JSON 再走客户端 import。

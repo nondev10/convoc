@@ -125,6 +125,12 @@
 | MinGW 原始 7z | `D:\Scoop\cache\mingw-winlibs#...#0a329fd.7z` | 105 MB | scoop 重装缓存 | ✅ 可删 |
 | 截图/探测 JSON | `D:\ThreadLink-Tools\inbox\`（`vite-page.png`、`client-screen.png`、`_cfc.json`、`_mirror*.json` 等）| <2 MB | 诊断取证 | ✅ 可删 |
 | 验证脚本 | `D:\ThreadLink-Tools\l3-chrome-verify*.cjs` 等 | <100 KB | L3 验证复用 | 保留（可复用）|
+| Tauri 白屏诊断脚本（12-15）| `D:\ThreadLink-Tools\` 下 `client-blank-diag.cjs`、`tauri-webview-diag.cjs`、`tauri-cdp-raw*.cjs`、`tauri-cdp-shot.cjs`、`shot_ctypes.py`、`shot_screen.py`、`shrink_bmp.py` | <50 KB | 白屏定位（CDP/截图）| ✅ 可删 |
+| 白屏诊断截图（12-15）| `D:\ThreadLink-Tools\tauri-*.bmp`（rebuild/clean/static/tauridev 等）、`tauri-screen.bmp` | ~50 MB | 白屏取证（证明纯静态页也不显示）| ✅ 可删 |
+| 编译日志（12-15）| `D:\ThreadLink-Tools\build-*.log`、`exe-runtime.log`、`tauri-dev*.log`、`fe-build*.log` | <1 MB | Tauri 编译/运行诊断 | ✅ 可删 |
+| exe 备份（12-15）| `D:\ThreadLink-Tools\threadlink-desktop-BEFORE-rebuild-20261215.exe` | 225 MB | 重编译前旧 debug exe 留档 | ✅ 可删（省空间）|
+| index.html 备份（12-15）| `D:\ThreadLink-Tools\index.html.BAK-20261215`、`index.html.ORIG-FINAL` | <5 KB | 诊断注入前原文留档 | ✅ 可删 |
+| Chrome 验证 profile（12-15）| `D:\ThreadLink-Tools\chrome-verify-profile\`、`webview2-diag*-profile\` | ~50 MB | 白屏诊断用独立 profile | ✅ 可删 |
 
 > **产物偏离修正**：曾因 E 盘满把 `src-tauri/target` 迁到 D 盘并用 `CARGO_TARGET_DIR` 环境变量，
 > 导致 exe 产物"偏离"项目路径。已改为项目内 `src-tauri\target` **junction** 指向 D 盘，
