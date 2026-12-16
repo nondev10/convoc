@@ -626,7 +626,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 ### 5.17 官网信息架构重做（2026-12-16 晚）
 
 - **用户逐条反馈的处理**：①平台改成文档页；②能力并入文档、首页删重复 section；③「使用」改名「指南」，作为文档 `#guide` 章节的跳转入口，不另建重复页；④下载页保留并挂 GitHub Releases；⑤隐私页从要点摘要改为真正的隐私条款（六条）；⑥新增「项目」页承载仓库窗口、组成部分与友链；⑦移除导航里的 `v0.1.0 · Windows` 徽标；⑧首页按钮改「下载」「快速开始」；⑨「已支持」静态名条改为平台名无缝滚动跑马灯（CSS `@keyframes`，悬停暂停，`prefers-reduced-motion` 降级为横向滚动）；⑩去掉「查看完整能力 →」这类朴素箭头链接，改用按钮样式；⑪删掉挤在宽栏里的三张「使用」卡片；⑫旧首页保留对照。
-- **目录分区**：旧版 6 页 + 样式 + assets 完整快照到 `website\legacy\v0\`，父仓库 `.gitignore` 增加 `website/legacy/` 使其不进提交，本地可直接打开对照。新站为 `index.html`、`docs/index.html`、`download.html`、`privacy.html`、`projects.html`；`features.html` / `workflow.html` / `platforms.html` 已删除（快照仍在）。
+- **目录分区**：用户要求保留**所有旧版**（不只是改版前那一版），于是从 git 历史把 8 个改过官网的提交逐版导出到 `website\legacy\<sha>-<date>\`（最早 `71afa25` 初始化、首次商务风重做 `888697b`、气泡互勾 `8502e96`、去 AI 味 `cf9856d`、尖角尾巴 `3c779aa`、镜像 Z 字 `cf4516d`、居中几何 `618552e`），另存改版前工作树快照 `legacy\v0\`；`legacy\index.html` 是本地对照索引，`legacy\README.md` 写补导出命令。父仓库 `.gitignore` 的 `website/legacy/` 规则使其全部不进提交。新站为 `index.html`、`docs/index.html`、`download.html`、`privacy.html`、`projects.html`；`features.html` / `workflow.html` / `platforms.html` 已删除（快照均在 legacy）。
 - **Logo 白框修正**：`logo.svg` / `favicon.svg` 及所有内联 mark 的下方气泡从 `fill="none"` 改为 `fill="#FFFFFF"` + 描边——此前「白色」只是白色背景透出来的，favicon 在浅色/彩色底上露馅。桌面端 svg 图标生成不受影响（图标始终深色）。
 - **仓库**：远端 `https://github.com/nondev10/threadlink-ai.git`；代码已推送，但 0.1.0 安装包尚未上传到 Releases，下载页据实说明，不伪造发布链接。
 - **规范**：`AGENTS.md` 新增铁律 13——用户一次列举超过 3 条建议时，必须清单逐条列出并逐条交代处理结果，不得合并成泛泛一句。

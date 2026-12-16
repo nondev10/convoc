@@ -13,7 +13,7 @@ website/
 ├── projects.html         项目与友链（仓库 / 组成部分 / 友链）
 ├── style.css             全站样式
 ├── assets/               logo.svg、favicon.svg
-└── legacy/v0/            旧版首页与三张独立页快照（本地对照，已被 git 忽略）
+└── legacy/               所有历史版本快照 + index.html 对照索引（本地对照，已被 git 忽略）
 ```
 
 导航固定为五项：文档、指南、下载、隐私、项目。
@@ -38,4 +38,4 @@ python -m http.server 8000
 
 - Logo 几何源在 `assets/logo.svg`；下方气泡必须是真实白色填充 + 描边，不能靠白色背景显白。改 Logo 时同步 favicon、各页内联 SVG、客户端 `App.vue` 与 `gen-brand-icons.mjs`。
 - 平台跑马灯用 CSS 动画（`.platform-track`，26s 线性循环，悬停暂停，`prefers-reduced-motion` 降级为横向滚动），平台名写两遍实现无缝衔接。
-- 旧版首页快照放在 `legacy/v0/`，由父仓库 `.gitignore` 的 `website/legacy/` 规则忽略，仅用于本地对照，不要提交。
+- 所有旧版快照放在 `legacy/`（按提交分目录，含最早的 `71afa25` 和首次商务风重做 `888697b`），入口是 `legacy/index.html`；由父仓库 `.gitignore` 的 `website/legacy/` 规则忽略，仅用于本地对照，不要提交。
