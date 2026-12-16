@@ -526,6 +526,59 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - 期间 C 盘一度 0 字节（`C:\Users\16019\.workbuddy\workspace\sessions\<id>\modify_backup_v2\commits\32,33` 自动备份合计 4.7 GB）。清理 `AppData\Local\pip\cache`（903 MB）后 C 盘恢复 ~880 MB；备份目录受工具保护未删。
 - D 盘回收站 API（VB `SendToRecycleBin` / `genie-trash`）对目录普遍报「不支持该功能」/「operations aborted」：改为移入 `D:\ThreadLink-Tools\_trash-20261216\`（可恢复，待清空）；旧 225 MB exe 已进回收站。
 
+### 5.14 C 盘突然爆满复盘 + 构建产物回归工作区（2026-12-16 中午）
+
+**用户疑问**：这两天什么都没装、刚清理过 C 盘，怎么会突然满？是不是本轮工作造成的？
+**结论：是，但不是"装了软件"，而是删除大目录时的自动回滚备份把编译产物复制到了 C 盘。**
+
+**证据（可复核）**
+- `C:\Users\16019\.workbuddy\workspace\sessions\d39ffa95-...\modify_backup_v2\commits\33\commit.json`：
+  - header `createdAtUnixMs: 1797386536787` → 2026-12-16 10:02:16（正是清理旧缓存 / 重试打包时段）；
+  - commit 行 `snapshotBytes: 3004791819`、`total: 25249`、`recorded: 25249`、
+    `commitMsg: "file-rollback:01a27c9529857b559657e90b24514a01"`；
+  - `33\snapshots\` 共 **5720 文件 / 2.80 GB**，全是 Cargo 编译中间产物：
+    `.exe` 163 个 / 973 MB、`.rlib` 530 个 / 878 MB、`.rmeta` 463 个 / 424 MB、
+    `.pdb` 88 个 / 190 MB、`.d` 494 个、`invoked.timestamp` 801 个、`dep-lib-*` 等。
+  - 加上 32 号提交同量级快照，合计约 **4.7 GB**，与 C 盘凭空少掉的空间吻合。
+- 命名规律：`33.d.<hash>.<文件名>` 的 `d` = deleted（删除前备份）；
+  34 号提交（12:20:51）只有 `34.m.d663e07d.mcp-20261216.log` 3.7 KB（`m` = modified），
+  说明**常规备份只记录工具直接写过的文件**，cargo 自己写出的编译产物不会进快照。
+
+**触发链**
+1. `src-tauri\target` 是 junction 指向 `D:\ThreadLink-Tools\cargo-target\threadlink-client`，
+   使 D 盘的 GB 级编译缓存在工作区路径下可达；
+2. 清理旧 `cargo-target\...\target`（2.8 GB / 6106 文件）等目录时，删除被 safe-delete /
+   文件回滚钩子接管，钩子先把被删文件快照到**会话备份目录（在 C 盘）**；
+3. 于是「从 D 盘删 5 GB」等价于「在 C 盘再写一份 5 GB」，C 盘瞬间 0 字节；
+4. 后续各种「拒绝访问 / os error 5」（包括 `deps\*.d` 覆盖失败）都是 C 盘满的连锁反应，
+   不是权限或 ACL 问题（曾误判为 ACL，查过并无异常）。
+
+**可复用教训（写进流程）**
+1. **GB 级目录清理不要走会被回滚钩子接管的删除通道**：优先系统回收站 API，或同盘 `mv`
+   到隔离目录（`_trash-YYYYMMDD\`）由用户清空；删除前默认假设「会在 C 盘再复制一份」。
+2. **编译产物不要外挂 junction 到别的盘**：放工作区内被 `.gitignore` 忽略的真实目录即可，
+   既不污染仓库，也不会让工作区遍历跨盘抓到几 GB 缓存。
+3. **C 盘异常先查** `C:\Users\16019\.workbuddy\workspace\sessions\<sid>\modify_backup_v2\commits\*\snapshots`
+   与 `AppData\Local\pip\cache`（本轮清出 903 MB），而不是先怀疑装了什么软件。
+4. 构建前看一眼 `df -h`；发布产物（26 MB）与编译缓存（~1.2 GB）分开存放、分别登记。
+5. 磁盘满时出现的 `拒绝访问 / os error 5` 多半是空间问题，别去改 ACL。
+
+**本轮落地**
+- 删除 junction（非递归 `[System.IO.Directory]::Delete`），把最新缓存复制为真实目录
+  `client\src-tauri\target\`（1.2 GB）；`git check-ignore -v` 确认 `**/target/` 与 `/release/` 生效。
+- 用**默认环境**（不再设 `CARGO_TARGET_DIR` / `TMP` / `TEMP`）跑 `npm run tauri:build` 成功
+  （3m30s；仅需 windres 的 PATH）。产物同步到唯一的交付目录
+  `client\release\ThreadLink-Desktop-0.1.0-win-x64\`；真机 CDP 复验通过
+  （252 卡片 → `/analytics` → 点卡片 2 气泡 → 切回分析高亮正确）。
+- `D:\ThreadLink-Tools\` 清理：不可复用的 `cargo-target`(6.4 GB)、`cargo-target-new`(1.4 GB)、
+  `chrome-download`(208 MB) 移入 `D:\ThreadLink-Tools\_trash-20261216\`（同盘可恢复，待用户清空）；
+  目录从 11.7 GB 降到约 3.5 GB。
+- **目录职责约定**：`ThreadLink-Tools\` 只放①可复用脚本（`.cjs`/`.py`）、
+  ②小体积真实测试数据 `testdata\`、③验证输出截图、④修改前备份目录；
+  编译缓存 / 发布产物一律进工作区（已被 `.gitignore` 忽略）；
+  浏览器 profile（`edge-l3-link` 1.8 GB、`edge-l3-real-profile` 1.1 GB、`edge-e2e-*`）
+  属"试验场"暂留但需定期评估；`chrome159`(535 MB) 是验证脚本依赖，必须保留。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）

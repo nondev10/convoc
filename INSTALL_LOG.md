@@ -150,26 +150,31 @@
 | **发布产物（12-16 上午，唯一交付目录·迁出 D 盘）** | `E:\Desktop\ThreadLink\client\release\ThreadLink-Desktop-0.1.0-win-x64\`（安装包 + 便携 exe + `WebView2Loader.dll` + `README.txt`）| 26 MB | 0.1.0 发布版（路由修复/Markdown/分析口径可选）| **保留** |
 | 发布构建日志 | `build-release-20261216*.log`、`build-release.log`、`fe-build*.log` | <100 KB | windres / 权限失败与成功记录 | ✅ 可删 |
 | 发布验证脚本/截图 | `analytics-click-check.cjs` + 目录、`analytics-scope-verify.cjs` + `analytics-scope-verify\`、`desktop-release-verify.cjs`、`desktop-verify-shots\`（真机 CDP 4 张）| 1 MB | 验证分析页点卡片、口径/自动刷新、真机 release | 脚本保留；截图可删 |
-| 待清空回收目录（D 盘回收站 API 不支持） | `D:\ThreadLink-Tools\_trash-20261216\`（含旧 target 主体、init-clean 2.6G、l3profile-export-copy、旧诊断截图/日志/profile、modify-backup-32-33 副本）| ~5+ GB | 已确认不要的旧产物暂存（可恢复）| **建议用户手动清空** |
-| 旧 Cargo 缓存残留 | `D:\ThreadLink-Tools\cargo-target\threadlink-client\target\`（只剩 release 残片）| ~730 MB | 旧构建残留，权限拒绝移动 | 可删 |
-| 新 Cargo 构建缓存（12-16） | `D:\ThreadLink-Tools\cargo-target-new\`、`D:\ThreadLink-Tools\tmp\` | ~1.2 GB | 绕开旧 deps 写入拒绝后的全新 release target | 保留（加速下次打包）|
 | 口径改造前备份 | `D:\ThreadLink-Tools\analytics-scope-backup-20261216\` | <100 KB | 4 个文件修改前版本 | 保留（回退用）|
 | 旧 D 盘 dist（重复） | `D:\ThreadLink-Tools\dist\` | 26 MB | 预览面板占用其中 README，暂无法移走 | 关闭预览后可删 |
+| **待清空回收目录（12-16 中午重建）** | `D:\ThreadLink-Tools\_trash-20261216\`：`cargo-target`(6.4 GB)、`cargo-target-new`(1.4 GB)、`chrome-download`(208 MB) | ~8.2 GB | 不可复用的旧编译缓存/下载缓存，同盘 `mv` 隔离、可恢复 | **建议用户手动清空** |
+| Cargo 构建缓存（回归工作区） | `E:\Desktop\ThreadLink\client\src-tauri\target\` | ~1.2 GB | 默认 Cargo target，`client/.gitignore` 的 `**/target/` 已忽略 | 保留（加速下次打包）|
+| 工具目录其余试验场数据 | `edge-l3-link`(1.78 GB)、`edge-l3-real-profile`(1.09 GB)、`edge-e2e-login`(195 MB)、`chrome159`(535 MB) | ~3.6 GB | 前三项为一次性浏览器 profile，定期评估；`chrome159` 是验证脚本依赖，必须保留 | 定期评估 |
 
-> **构建环境备注（2026-12-16）**：已有 `cargo-target/threadlink-client/release/deps` 出现「已有 .d 文件不可覆盖（拒绝访问）」，改用全新 `CARGO_TARGET_DIR=D:/ThreadLink-Tools/cargo-target-new` + `TMP/TEMP=D:/ThreadLink-Tools/tmp` 冷编译成功（16m38s）。C 盘一度 0 字节（工具会话 `modify_backup_v2\commits\32,33` 占 4.7 GB），清 `AppData\Local\pip\cache` 后恢复 ~880 MB；C 盘仍紧张，注意别在 C 写大文件。
+> **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
+> 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。
+> 此前的「.d 拒绝访问 (os error 5)」实际是 **C 盘被自动回滚备份撑满**（`modify_backup_v2\commits\32,33` 约 4.7 GB，
+> 删除大目录时钩子把被删编译产物快照到 C 盘），不是 ACL 问题；详见 HANDOVER §5.14。
 
-> **产物偏离修正**：曾因 E 盘满把 `src-tauri/target` 迁到 D 盘并用 `CARGO_TARGET_DIR` 环境变量，
-> 导致 exe 产物"偏离"项目路径。已改为项目内 `src-tauri\target` **junction** 指向 D 盘，
-> 现在从项目路径即可访问 exe，无需环境变量。
+> **产物偏离修正（最终状态）**：曾因 E 盘满把 `src-tauri/target` 外挂 D 盘并用 `CARGO_TARGET_DIR`，
+> 导致产物偏离项目路径并放大了回滚备份问题。现已回归项目内真实目录 + `.gitignore` 忽略；
+> 交付产物统一在 `client\release\ThreadLink-Desktop-0.1.0-win-x64\`。
 
-## 五、磁盘基线（2026-12-15 15:40 实测）
+## 五、磁盘基线（2026-12-16 12:20 实测）
 
 | 盘符 | 容量 | 已用 | 剩余 | 占用率 |
 |---|---|---|---|---|
-| C: | 111G | 105G | ~6G | 95% |
-| D: | 256G | 223G | 33G | 88% |
-| E: | 83G | 81.4G | 1.6G | 99% |
+| C: | 111G | 108G | 3.1G | 98% |
+| D: | 256G | 226G | 30G | 89% |
+| E: | 83G | 72G | 12G | 87% |
 
 > 决策：不下载 Playwright 自带 Chromium（数百 MB），用 `playwright-core`
-> 直接驱动系统 Edge。Chrome for Testing 已独立装 D 盘（见第二节）。
-> **E 盘已 99%（1.6G）是硬约束**——别在 E 盘放大文件（Tauri target 已因此迁 D 盘）。
+> 直接驱动系统 Edge。Chrome for Testing 独立装 D 盘（见第二节）。
+> **E 盘不再是硬约束（12 GB 可用）**：编译缓存回归 `client\src-tauri\target` 已验证可行。
+> **C 盘要盯紧**：异常先查 `.workbuddy\workspace\sessions\<sid>\modify_backup_v2\commits\*\snapshots`
+> 与 `AppData\Local\pip\cache`；GB 级删除勿走会被回滚钩子接管的通道（HANDOVER §5.14）。
