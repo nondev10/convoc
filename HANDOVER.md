@@ -581,6 +581,32 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 ---
 
+### 5.15 UI/UX 重构：Logo 重绘 + 设计 token + 官网重做（2026-12-16 下午）
+
+**设计原则（用户定调）**：高级、商务、克制 —— 单一雾蓝强调色 + 石墨中性色，无渐变、低装饰、细线分隔。
+
+**Logo（SVG 重绘，替代旧「绿色菱形」占位）**
+- 标记语义：右上实心节点（AI）+ 左下描边节点（用户）+ 一条 45° 缝线相连，两节点内各有一个呼应圆点 —— 「对话双方由线程缝合」。
+- 源文件：`website\assets\logo.svg`（固定色 `#16212B`）、`website\assets\favicon.svg`；客户端侧栏与官网导航为内联 SVG（`currentColor`）。
+- 应用图标：`client\src-tauri\gen-brand-icons.mjs`（纯 Node + zlib，4x 超采样抗锯齿逐像素绘制圆角矩形/缝线/圆点，自写 PNG/ICO 编码）重新生成
+  `icons\{32x32,128x128,128x128@2x,icon}.png + icon.ico`；旧生成脚本 `gen_ico.js` 作废留档。
+
+**客户端（`client\src\styles\main.css` 重写）**
+- 新 token：`--ink-900..100` 石墨系、`--accent-600 #3D5A80`（雾蓝 primary）、`--ok/--warn/--danger` 压饱和功能色、radius/shadow/字阶；旧变量名（`--color-primary` 等）重定义指向新色板，组件引用零改动兼容。
+- 侧栏：内联 Logo mark + 字标；各视图硬编码色全部清理（约 45 处）：user 气泡 `#e8f5e9`→`--accent-050`、搜索高亮、导出按钮 hover、词云（红橙绿→墨/雾蓝/灰梯度）、趋势折线（绿/蓝→`#3D5A80`/`#8A97A5`）；平台徽章改官方风格色（chatgpt `#10A37F`、claude `#C96442`、gemini `#4285F4`、deepseek `#4D6BFE`、kimi `#B8577F`、qwen `#615CED`、yuanbao `#C98A12`）。
+- 趋势图修正：单月数据时折线退化不可见 → `months < 2` 显示「跨度不足」提示 + 图例随之隐藏；多月时折线 + 数据点圆点。
+
+**官网（`website\` 重写）**
+- 结构：吸顶导航（logo/锚点/版本徽章）→ hero（文案 + 纯 SVG 线框产品示意）→ 能力四卡 → 三步工作流 → 下载（v0.1.0 双包说明）→ 深色隐私段 → 页脚。文案如实反映现状（7 平台、本地 IndexedDB、Tauri+Vue3），删除过时的 Rust/Dioxus + C 表述。
+- 零依赖静态 HTML/CSS/SVG；`python -m http.server` 或任意静态托管即可。
+
+**验证**
+- `D:\ThreadLink-Tools\uiux-verify.cjs`：官网文案/favicon 校验 + 客户端导入 252 会话 → 列表/详情/分析三视图截图（`uiux-shots\`）；趋势单月提示、词云配色已复核。
+- 图标：Python 解码 PNG 校验 alpha 分布 + 白底合成目检（双节点 + 缝线清晰无变形）。
+- 发布版重打包（含新图标）后真机 CDP 复验。
+
+---
+
 ## 6. 已知问题（未修，按严重度）
 
 | 问题 | 说明 |
