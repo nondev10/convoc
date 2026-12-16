@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私 — ThreadLink</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <svg class="mark" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+          <path d="M7.5 29H18.5C19.4 25.6 21.6 23.2 24.5 22C23.8 25.2 24.5 27.2 25 29V40.5A4.5 4.5 0 0 1 20.5 45H7.5A4.5 4.5 0 0 1 3 40.5V33.5A4.5 4.5 0 0 1 7.5 29Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M28.5 3H40.5A4.5 4.5 0 0 1 45 7.5V13.5A4.5 4.5 0 0 1 40.5 18H35.5C34.2 22.4 31.6 25 28.5 26C29.5 22.8 29.5 20.4 28.5 18H28.5A4.5 4.5 0 0 1 24 13.5V7.5A4.5 4.5 0 0 1 28.5 3Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">ThreadLink</span>
+      </a>
+      <nav class="nav-links">
+        <a href="platforms.html">平台</a>
+        <a href="features.html">能力</a>
+        <a href="workflow.html">使用</a>
+        <a href="download.html">下载</a>
+        <a class="active" href="privacy.html">隐私</a>
+      </nav>
+      <span class="ver">v0.1.0 · Windows</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <a class="back" href="index.html">← 返回首页</a>
+      <h1>数据不出本机。</h1>
+      <p>没有账号，没有同步服务，没有遥测。对话只写进你电脑上的 IndexedDB 与本地文件。</p>
+    </div>
+
+    <section class="page-section">
+      <h2>客户端</h2>
+      <ul class="page-list">
+        <li><span class="no">01</span><h3>本地存储</h3><p>会话与消息保存在 WebView2 用户数据目录。</p></li>
+        <li><span class="no">02</span><h3>无账号</h3><p>不需要注册，也没有云端同步。</p></li>
+        <li><span class="no">03</span><h3>无遥测</h3><p>不上传使用数据，不统计你的对话内容。</p></li>
+        <li><span class="no">04</span><h3>可清空</h3><p>侧栏「清空」按钮一次删除本机全部会话。</p></li>
+      </ul>
+    </section>
+
+    <section class="page-section">
+      <h2>扩展</h2>
+      <p class="page-note">扩展只读取当前对话页内容并写入本机浏览器存储。首次导入后，桌面端不再依赖浏览器在线。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <a href="index.html">© 2026 ThreadLink</a>
+      <span class="dot">·</span>
+      <span>extension / client / website 分离仓库结构</span>
+    </div>
+  </footer>
+</body>
+</html>

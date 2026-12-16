@@ -83,6 +83,7 @@ body {
 }
 
 .nav-links a:hover { color: var(--ink-900); }
+.nav-links a.active { color: var(--ink-900); font-weight: 600; }
 
 .ver {
   font-size: 12px;
@@ -113,21 +114,53 @@ body {
 }
 
 .hero h1 {
-  font-size: 40px;
-  line-height: 1.28;
+  font-size: 44px;
+  line-height: 1.25;
   font-weight: 700;
-  letter-spacing: -0.5px;
-  margin-bottom: 20px;
+  letter-spacing: -0.8px;
+  margin-bottom: 16px;
 }
 
 .lede {
   color: var(--ink-500);
-  font-size: 16px;
-  margin-bottom: 32px;
+  font-size: 14px;
+  margin-bottom: 28px;
   max-width: 30em;
 }
 
-.hero-actions { display: flex; gap: 12px; margin-bottom: 44px; }
+.hero-actions { display: flex; gap: 12px; margin-bottom: 36px; }
+
+/* 平台优势：用名字代替「7 / 0 / 22MB」式数字堆砌 */
+.platform-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border-top: 1px solid var(--ink-150);
+  padding-top: 18px;
+  font-size: 12px;
+  color: var(--ink-700);
+}
+
+.platform-strip .strip-label {
+  color: var(--ink-400);
+  margin-right: 4px;
+}
+
+.platform-strip span:not(.strip-label) {
+  border: 1px solid var(--ink-150);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.platform-strip a {
+  color: var(--accent-600);
+  text-decoration: none;
+  margin-left: 2px;
+}
+
+.platform-strip a:hover { text-decoration: underline; }
 
 .btn {
   display: inline-block;
@@ -206,39 +239,60 @@ body {
 
 .section-head p { color: var(--ink-500); font-size: 15px; }
 
-/* ============ 能力 ============ */
-.feature-grid {
+/* ============ 能力：短行列表，替代四格卡片 ============ */
+.row-list {
+  border-top: 1px solid var(--ink-150);
+}
+
+.row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: 48px 180px 1fr 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 8px;
+  border-bottom: 1px solid var(--ink-150);
+  color: inherit;
+  text-decoration: none;
+  transition: background .15s;
 }
 
-.feature {
-  border: 1px solid var(--ink-150);
-  border-radius: 10px;
-  padding: 24px 22px;
-  background: var(--paper);
-  transition: border-color .15s;
-}
+.row:hover { background: var(--paper-2); }
 
-.feature:hover { border-color: var(--ink-300); }
-
-.feature h3 {
-  font-size: 15px;
-  font-weight: 650;
-  margin-bottom: 10px;
-}
-
-.idx {
-  display: inline-block;
+.row-no {
   font-size: 12px;
   color: var(--accent-600);
   font-weight: 650;
-  margin-right: 8px;
   font-variant-numeric: tabular-nums;
 }
 
-.feature p { font-size: 13.5px; color: var(--ink-500); line-height: 1.65; }
+.row h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.row p {
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.row-arrow {
+  color: var(--ink-300);
+  text-align: right;
+}
+
+.row:hover .row-arrow { color: var(--accent-600); }
+
+.section-more {
+  margin-top: 24px;
+  font-size: 13px;
+}
+
+.section-more a {
+  color: var(--accent-600);
+  text-decoration: none;
+}
+
+.section-more a:hover { text-decoration: underline; }
 
 /* ============ 工作流 ============ */
 .steps {
@@ -359,18 +413,127 @@ body {
 
 .dot { color: var(--ink-300); }
 
+/* ============ 独立示意页 ============ */
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 24px 88px;
+}
+
+.page-head { margin-bottom: 44px; }
+
+.page-head .back {
+  font-size: 12px;
+  color: var(--ink-400);
+  text-decoration: none;
+}
+
+.page-head .back:hover { color: var(--accent-600); }
+
+.page-head h1 {
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  margin: 16px 0 10px;
+}
+
+.page-head p {
+  font-size: 14px;
+  color: var(--ink-500);
+  max-width: 40em;
+}
+
+.page-section { margin-bottom: 40px; }
+
+.page-section h2 {
+  font-size: 17px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ink-150);
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.platform-item {
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.platform-item strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.platform-item span {
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.page-list { list-style: none; border-top: 1px solid var(--ink-150); }
+
+.page-list li {
+  display: grid;
+  grid-template-columns: 56px 150px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--ink-150);
+}
+
+.page-list .no {
+  font-size: 12px;
+  color: var(--accent-600);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-list h3 { font-size: 15px; }
+.page-list p { font-size: 13px; color: var(--ink-500); }
+
+.page-note {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--ink-500);
+  line-height: 1.8;
+}
+
+.page-note a { color: var(--accent-600); text-decoration: none; }
+.page-note a:hover { text-decoration: underline; }
+
+.file-line {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  background: var(--ink-100);
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.footer a { color: inherit; text-decoration: none; }
+.footer a:hover { color: var(--ink-700); }
+
 /* ============ 响应式 ============ */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; }
-  .hero h1 { font-size: 32px; }
-  .feature-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero h1 { font-size: 34px; }
+  .row { grid-template-columns: 40px 140px 1fr 20px; }
   .steps { grid-template-columns: 1fr; }
   .nav-links { display: none; }
   .ver { margin-left: auto; }
+  .platform-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
-  .feature-grid { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 32px 1fr 18px; }
+  .row p { grid-column: 2 / 3; }
   .dl-grid { grid-template-columns: 1fr; }
-  .hero-facts { gap: 28px; }
+  .page-list li { grid-template-columns: 40px 1fr; }
+  .page-list p { grid-column: 2 / 3; }
 }
