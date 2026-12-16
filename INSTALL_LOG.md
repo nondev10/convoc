@@ -151,6 +151,8 @@
 | 发布构建日志 | `build-release-20261216*.log`、`build-release.log`、`fe-build*.log` | <100 KB | windres / 权限失败与成功记录 | ✅ 可删 |
 | 发布验证脚本/截图 | `analytics-click-check.cjs` + 目录、`analytics-scope-verify.cjs` + `analytics-scope-verify\`、`desktop-release-verify.cjs`、`desktop-verify-shots\`（真机 CDP 4 张）| 1 MB | 验证分析页点卡片、口径/自动刷新、真机 release | 脚本保留；截图可删 |
 | 口径改造前备份 | `D:\ThreadLink-Tools\analytics-scope-backup-20261216\` | <100 KB | 4 个文件修改前版本 | 保留（回退用）|
+| Logo/UX 改动前备份 | `D:\ThreadLink-Tools\ux-backup-20261216\` | <100 KB | App.vue、store、db.ts、两个视图、官网首页 | 保留（回退用）|
+| Logo 设计过程文件 | `D:\ThreadLink-Tools\logo-candidates.cjs`、`logo-final.cjs`、`logo-work\`（候选渲染图、图标白底对照） | <1 MB | 候选对比与目检；`logo-final.cjs` 改 Logo 时可复用 | 脚本保留，`logo-work\` 可删 |
 | 旧 D 盘 dist（重复） | `D:\ThreadLink-Tools\dist\` | 26 MB | 预览面板占用其中 README，暂无法移走 | 关闭预览后可删 |
 | **待清空回收目录（12-16 中午重建）** | `D:\ThreadLink-Tools\_trash-20261216\`：`cargo-target`(6.4 GB)、`cargo-target-new`(1.4 GB)、`chrome-download`(208 MB) | ~8.2 GB | 不可复用的旧编译缓存/下载缓存，同盘 `mv` 隔离、可恢复 | **建议用户手动清空** |
 | Cargo 构建缓存（回归工作区） | `E:\Desktop\ThreadLink\client\src-tauri\target\` | ~1.2 GB | 默认 Cargo target，`client/.gitignore` 的 `**/target/` 已忽略 | 保留（加速下次打包）|

@@ -607,6 +607,24 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 ---
 
+### 5.16 Logo 改为「气泡互勾」+ 客户端 UX 优化（2026-12-16 傍晚）
+
+- **Logo**：按用户要求「下面的气泡勾上、上面的气泡勾下」。新 mark = 两个对话气泡斜向排布：右上实心气泡的尾巴向下勾（J 形），左下描边气泡的尾巴向上勾（上钩关于 (24,24) 的点对称），两个钩子在中间相向咬合、互不粘连。几何（48 单位坐标）：气泡 19×15、rx 5；钩 = 竖段 + R3.2 圆弧扫 150°、线宽 3.6；上钩 `M32.5 16V24A3.2 3.2 0 0 1 26.53 25.6`，下钩 `M15.5 29.8V24A3.2 3.2 0 0 0 21.47 22.4`。绘制顺序：先钩子后气泡（实心气泡盖住钩根，描边盖住接缝）。
+- **单一几何源**：`website\assets\logo.svg`（墨色）与 `favicon.svg`；官网导航、首屏示意图、客户端侧栏 `App.vue` 为内联 `currentColor` 版本；`client\src-tauri\gen-brand-icons.mjs` 用距离场（圆角矩形 SDF + 线段/圆弧距离）绘制，输出 32/128/256 PNG 与 16/32/128/256 四档 ICO。**改 Logo 必须四处同步**，改完用 `D:\ThreadLink-Tools\logo-final.cjs` 渲染多尺寸、把 PNG 合成白底目检（透明图在查看器里会显示成深色）。
+- **UX 修复与新增**（改动前备份 `D:\ThreadLink-Tools\ux-backup-20261216\`）：
+  - 点卡片时整列闪「加载中」：`select()` 误用全局 `isLoading` → 拆出 `isLoadingDetail`；`handleSelect` 只做路由跳转，由详情页 watcher 统一加载（顺带去掉每次点击的重复读取）。
+  - 导入无反馈、出错弹阻塞式 `alert` → 新增 `utils/toast.ts` + `components/ToastHost.vue`（右下角应用内提示：进行中 / 成功 / 错误，可关闭），内容含会话数、消息数、跳过数与用时。
+  - 导入慢：逐条 `put`（每条一个事务 + 一次动态 `import()`）→ `db.upsertBatch` 单事务；252 会话 / 1856 消息从 9.8 秒降到 0.6 秒。
+  - 导入后正文索引不更新（搜不到新导入的内容）→ `importFile` 重置 `contentIndexReady` 并重跑检索。
+  - 拖拽导入：整窗 `dragenter/dragover/dragleave/drop` + 深度计数，非 `.json` 给错误提示；提示层 `pointer-events: none` 避免闪烁。
+  - 搜索：清除按钮、Ctrl/Cmd+F 聚焦、Esc 清空（已空则失焦）；平台筛选只列出数据里出现过的平台；列表计数（无筛选「N 个会话」，有筛选「命中 / 总数」）；无结果时提供「清除搜索与筛选」。
+  - 键盘可达：卡片 `role="button"` + `tabindex="0"`，Enter / 空格打开。
+  - 详情：切换会话后滚动归零（外层滚动容器是 `main.content`，不归零会把上一条的滚动位置带过来）；每条消息增加「复制」按钮（Clipboard API，失败回退 `execCommand`）。
+  - 文案：按钮改为「导入 JSON」；空状态提示改为「左上角 / 拖进窗口」（原文案写的是「右上角」，与实际位置不符）。
+- **验证**：`D:\ThreadLink-Tools\ux-verify.cjs`（无头 Chrome，用真实 `drop` 事件导入 252 会话）25/25 通过，覆盖空状态文案、非法文件提示、成功提示与用时、列表不闪加载态、滚动归零、复制到剪贴板、正文搜索计数 `35 / 252`、清除、Ctrl+F / Esc、键盘打开会话、无运行时错误；截图 `uiux-shots\ux-01..03`。
+
+---
+
 ## 6. 已知问题（未修，按严重度）
 
 | 问题 | 说明 |
