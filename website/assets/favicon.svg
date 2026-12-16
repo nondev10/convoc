@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <!-- ThreadLink mark: 对话双方由一条缝线相连 -->
-  <!-- 上右：实心节点 -->
-  <rect x="24" y="4" width="20" height="20" rx="5.5" fill="#16212B"/>
-  <circle cx="34" cy="14" r="2.2" fill="#FFFFFF"/>
-  <!-- 下左：描边节点 -->
-  <rect x="4" y="24" width="20" height="20" rx="5.5" fill="none" stroke="#16212B" stroke-width="2.6"/>
-  <circle cx="14" cy="34" r="2.2" fill="#16212B"/>
-  <!-- 缝线 -->
-  <line x1="16.5" y1="23.5" x2="23.5" y2="16.5" stroke="#16212B" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- ThreadLink mark：两个对话气泡互相勾住 -->
+  <!-- 上气泡（实心）：尾巴向下勾 -->
+  <path d="M32.5 16V24A3.2 3.2 0 0 1 26.53 25.6" fill="none" stroke="#16212B" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- 下气泡（描边）：尾巴向上勾 -->
+  <path d="M15.5 29.8V24A3.2 3.2 0 0 0 21.47 22.4" fill="none" stroke="#16212B" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="26" y="3" width="19" height="15" rx="5" fill="#16212B"/>
+  <rect x="3" y="30" width="19" height="15" rx="5" fill="none" stroke="#16212B" stroke-width="3"/>
 </svg>

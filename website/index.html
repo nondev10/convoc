@@ -14,11 +14,12 @@
     <div class="nav-inner">
       <a class="brand" href="#top">
         <svg class="mark" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
-          <rect x="24" y="4" width="20" height="20" rx="5.5" fill="currentColor"/>
-          <circle cx="34" cy="14" r="2.2" fill="#fff"/>
-          <rect x="4" y="24" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
-          <circle cx="14" cy="34" r="2.2" fill="currentColor"/>
-          <line x1="16.5" y1="23.5" x2="23.5" y2="16.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- 上气泡（实心）：尾巴向下勾 -->
+          <path d="M32.5 16V24A3.2 3.2 0 0 1 26.53 25.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- 下气泡（描边）：尾巴向上勾 -->
+          <path d="M15.5 29.8V24A3.2 3.2 0 0 0 21.47 22.4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="26" y="3" width="19" height="15" rx="5" fill="currentColor"/>
+          <rect x="3" y="30" width="19" height="15" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
         </svg>
         <span class="brand-name">ThreadLink</span>
       </a>
@@ -64,9 +65,12 @@
           <rect x="424" y="22" width="72" height="16" rx="8" fill="#F0F2F5"/>
           <!-- logo -->
           <g transform="translate(26 62) scale(0.42)" color="#16212B">
-            <rect x="24" y="4" width="20" height="20" rx="5.5" fill="currentColor"/>
-            <rect x="4" y="24" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="3"/>
-            <line x1="16.5" y1="23.5" x2="23.5" y2="16.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <!-- 上气泡（实心）：尾巴向下勾 -->
+            <path d="M32.5 16V24A3.2 3.2 0 0 1 26.53 25.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- 下气泡（描边）：尾巴向上勾 -->
+            <path d="M15.5 29.8V24A3.2 3.2 0 0 0 21.47 22.4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+            <rect x="26" y="3" width="19" height="15" rx="5" fill="currentColor"/>
+            <rect x="3" y="30" width="19" height="15" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
           </g>
           <rect x="66" y="72" width="70" height="10" rx="5" fill="#2E3D4D"/>
           <!-- 侧栏列表 -->
@@ -183,7 +187,7 @@
         </div>
       </div>
       <p class="dl-note">
-        首次使用：运行客户端，点击 <em>Import JSON</em> 导入扩展导出的对话文件。
+        首次使用：运行客户端，点击 <em>导入 JSON</em>，或把导出文件直接拖进窗口。
         数据全部保存在本机 WebView2 用户数据目录，不上传网络。
       </p>
     </section>
