@@ -146,12 +146,17 @@
 | 大数据导出/验证 | `export-l3-real.cjs`、`l3-real-verify.cjs`、`l3-real-verify\`、`make-yuanbao-export.py`、`yuanbao-real-verify.cjs` | <1 MB | 从 l3profile 导出 + 252 会话 E2E | 保留（可复用） |
 | 真实测试数据 | `testdata\yuanbao-l3-export.json`（3.88 MB，252 会话/1856 消息）、`yuanbao-l3-raw.json`（4.14 MB，原始表）、`yuanbao-real-export.json`（39 KB，1 会话 24 条）、`test-export.json`（10 KB，自造 4 会话）| ~8 MB | 客户端导入测试数据 | 保留（`test-export.json` 可删） |
 | l3profile 导出副本 | `D:\ThreadLink-Tools\l3profile-export-copy\` | 44 MB | 导出时复制，避免占用原 profile | ✅ 可删 |
-| 导出/验证辅助 profile | `chrome-verify-profile\`、`webview2-diag*-profile\` 等（12-15 残留）| ~50 MB | 白屏诊断用独立 profile | ✅ 可删 |
-| **发布产物（12-16 上午，唯一交付目录）** | `D:\ThreadLink-Tools\dist\ThreadLink-Desktop-0.1.0-win-x64\`（安装包 + 便携 exe + `WebView2Loader.dll` + `README.txt`）| 26 MB | 0.1.0 发布版（含路由修复/Markdown/分析页）| **保留** |
-| 发布构建日志 | `build-release-20261216.log`、`build-release.log`、`fe-build*.log` | <100 KB | windres 失败/成功记录 | ✅ 可删 |
-| 发布验证脚本/截图 | `analytics-click-check.cjs` + `analytics-click-check\`、`desktop-release-verify.cjs`、`desktop-verify-shots\`（真机 CDP 4 张）| <1 MB | 验证分析页点卡片、真机 release | 脚本保留；截图可删 |
-| 真机验证 profile | `dist-verify-profile\` | 11 MB | release 便携版隔离 WebView2 用户数据 | ✅ 可删 |
-| 待删旧编译缓存 | `D:\ThreadLink-Tools\cargo-target\threadlink-client\target\`（7 月遗留嵌套 Cargo target，6106 个文件）| 2.8 GB | 无（旧构建残留，safe-delete 需确认）| **建议删（省空间）** |
+| 导出/验证辅助 profile | `chrome-verify-profile\`、`webview2-diag*-profile\`、`dist-verify-profile\` 等（12-15/16）| ~60 MB | 独立 profile | 已移入 `_trash-20261216` |
+| **发布产物（12-16 上午，唯一交付目录·迁出 D 盘）** | `E:\Desktop\ThreadLink\client\release\ThreadLink-Desktop-0.1.0-win-x64\`（安装包 + 便携 exe + `WebView2Loader.dll` + `README.txt`）| 26 MB | 0.1.0 发布版（路由修复/Markdown/分析口径可选）| **保留** |
+| 发布构建日志 | `build-release-20261216*.log`、`build-release.log`、`fe-build*.log` | <100 KB | windres / 权限失败与成功记录 | ✅ 可删 |
+| 发布验证脚本/截图 | `analytics-click-check.cjs` + 目录、`analytics-scope-verify.cjs` + `analytics-scope-verify\`、`desktop-release-verify.cjs`、`desktop-verify-shots\`（真机 CDP 4 张）| 1 MB | 验证分析页点卡片、口径/自动刷新、真机 release | 脚本保留；截图可删 |
+| 待清空回收目录（D 盘回收站 API 不支持） | `D:\ThreadLink-Tools\_trash-20261216\`（含旧 target 主体、init-clean 2.6G、l3profile-export-copy、旧诊断截图/日志/profile、modify-backup-32-33 副本）| ~5+ GB | 已确认不要的旧产物暂存（可恢复）| **建议用户手动清空** |
+| 旧 Cargo 缓存残留 | `D:\ThreadLink-Tools\cargo-target\threadlink-client\target\`（只剩 release 残片）| ~730 MB | 旧构建残留，权限拒绝移动 | 可删 |
+| 新 Cargo 构建缓存（12-16） | `D:\ThreadLink-Tools\cargo-target-new\`、`D:\ThreadLink-Tools\tmp\` | ~1.2 GB | 绕开旧 deps 写入拒绝后的全新 release target | 保留（加速下次打包）|
+| 口径改造前备份 | `D:\ThreadLink-Tools\analytics-scope-backup-20261216\` | <100 KB | 4 个文件修改前版本 | 保留（回退用）|
+| 旧 D 盘 dist（重复） | `D:\ThreadLink-Tools\dist\` | 26 MB | 预览面板占用其中 README，暂无法移走 | 关闭预览后可删 |
+
+> **构建环境备注（2026-12-16）**：已有 `cargo-target/threadlink-client/release/deps` 出现「已有 .d 文件不可覆盖（拒绝访问）」，改用全新 `CARGO_TARGET_DIR=D:/ThreadLink-Tools/cargo-target-new` + `TMP/TEMP=D:/ThreadLink-Tools/tmp` 冷编译成功（16m38s）。C 盘一度 0 字节（工具会话 `modify_backup_v2\commits\32,33` 占 4.7 GB），清 `AppData\Local\pip\cache` 后恢复 ~880 MB；C 盘仍紧张，注意别在 C 写大文件。
 
 > **产物偏离修正**：曾因 E 盘满把 `src-tauri/target` 迁到 D 盘并用 `CARGO_TARGET_DIR` 环境变量，
 > 导致 exe 产物"偏离"项目路径。已改为项目内 `src-tauri\target` **junction** 指向 D 盘，

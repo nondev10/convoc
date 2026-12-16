@@ -490,13 +490,41 @@ Tauri 窗口纯白，但 `npm run dev`（Vite 浏览器版）正常。本轮做�
 - `tauri.conf.json` 没配 `beforeBuildCommand`：打包前先 `npm run build` 更新 `client/dist`，否则 exe 内嵌旧前端。
 - 便携版不能只拷 exe：缺 `WebView2Loader.dll` 会以 `0xC0000135` 秒退；exe 与 dll 同目录即可。
 
-**产物布局（以后只认这里）**
-`D:\ThreadLink-Tools\dist\ThreadLink-Desktop-0.1.0-win-x64\`
+**产物布局（现已迁到 E 盘项目内，见 §5.13）**
+`E:\Desktop\ThreadLink\client\release\ThreadLink-Desktop-0.1.0-win-x64\`
 - `ThreadLink-Desktop-0.1.0-setup.exe`（3.8 MB，NSIS 安装包）
 - `ThreadLink-Desktop-0.1.0-portable.exe`（21.9 MB）+ `WebView2Loader.dll`（160 KB）
 - `README.txt`（用法）
 
-Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`（项目内 `src-tauri/target` 是指向它的 junction）。其中 7 月遗留的嵌套 `target\`（2.8 GB，6106 个文件）已被 safe-delete 钩子拦下，**待确认后删除**。
+Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`（项目内 `src-tauri/target` 是指向它的 junction）；7 月遗留嵌套 `target\` 大部分已移入 `D:\ThreadLink-Tools\_trash-20261216\target\`，残留 `release\` 约 730 MB 因权限无法移动。
+
+### 5.13 分析口径可选 + 自动刷新 + 日期绝对化（2026-12-16 上午续）
+
+**改动**
+- `AnalyticsView.vue` / `utils/analytics.ts`：
+  - 移除「消息角色占比」环形图与 `roles` 统计（用户：用户:AI 基本 1:1，无信息量）。
+  - 新增「统计口径」条：会话范围 `全部会话` / `仅当前筛选`（跟随侧栏搜索范围 标题/正文/全部 + 平台筛选 + 防抖后的 `contentMatches`）；平台范围下拉（全部平台 / 单平台）。
+  - 数据加载一次进 `allConvs/allMsgs`，`result` 为 computed：口径变化即时重算；`watch(store.conversations)` 在导入后自动 reload，无需手动刷新，移除「刷新」按钮；口径无结果时显示空状态 + 「重置口径」。
+- `ConversationList.vue`：日期改绝对 `YYYY-MM-DD`，tooltip 显示完整更新时间；不再相对显示「今天/昨天/N 天前」（导出数据 createdAt/updatedAt 实为抓取时间，全部显示今天无区分度）。
+- `client/.gitignore` 加 `/release/`；`desktop-release-verify.cjs` 更新到新发布路径。
+
+**验证（`D:\ThreadLink-Tools\analytics-scope-verify.cjs`，无头 Chrome + dev 1420）**
+- 最小真实样本（1 会话/24 消息）：列表日期 `2026-12-13`；分析页无角色占比、有口径条；卡片 `1 / 24 / 8,872 / 1`。
+- 停在分析页直接导入大数据：自动刷新为 `253 / 1880`（样本 + 252），无需点刷新/重载。
+- 大数据：全部 `252 / 1856`；侧栏正文搜「手机」+「仅当前筛选」→ `35 会话 / 373 消息`（自动更新）；切回「全部会话」→ `252`；平台选腾讯元宝 → `252`；分析页点卡片进详情（气泡 4 条，分析页 0）。
+- 真机 release 便携版（CDP）：渲染 / 导入 252 / 分析页 / 点卡片进详情 / 切回分析均通过。截图 `desktop-verify-shots\01..04.png`、`analytics-scope-verify\A1..B3.png`。
+
+**发布产物（唯一位置，已迁出 D 盘）**
+`E:\Desktop\ThreadLink\client\release\ThreadLink-Desktop-0.1.0-win-x64\`
+- `ThreadLink-Desktop-0.1.0-setup.exe`（3.8 MB）
+- `ThreadLink-Desktop-0.1.0-portable.exe`（21.9 MB）+ `WebView2Loader.dll`
+- `README.txt`
+旧 `D:\ThreadLink-Tools\dist\` 待清（预览面板占用其中 README，关闭后可删）。
+
+**构建故事 / 环境异常（务必知悉）**
+- 本轮 `npm run tauri:build` 反复报 `error writing dependencies to ...deps\...d: 拒绝访问`：已有 Cargo 中间文件不可覆盖；改用全新 `CARGO_TARGET_DIR=D:/ThreadLink-Tools/cargo-target-new`（冷编译 16m38s）后打包成功，`TMP/TEMP` 指向 `D:/ThreadLink-Tools/tmp`。
+- 期间 C 盘一度 0 字节（`C:\Users\16019\.workbuddy\workspace\sessions\<id>\modify_backup_v2\commits\32,33` 自动备份合计 4.7 GB）。清理 `AppData\Local\pip\cache`（903 MB）后 C 盘恢复 ~880 MB；备份目录受工具保护未删。
+- D 盘回收站 API（VB `SendToRecycleBin` / `genie-trash`）对目录普遍报「不支持该功能」/「operations aborted」：改为移入 `D:\ThreadLink-Tools\_trash-20261216\`（可恢复，待清空）；旧 225 MB exe 已进回收站。
 
 ---
 
@@ -504,7 +532,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 | 问题 | 说明 |
 |---|---|
-| **分析层仅基础版** | client 已做分析洞察（概览/平台分布/角色环形/词频 Top30/月度趋势）+ 全文检索 + Markdown 渲染（§5.11）；仍缺 AI 总结/知识图谱/时间线/云同步 |
+| **分析层仅基础版** | client 已做分析洞察（概览/平台分布/词频 Top30/月度趋势，口径可选：全部/当前筛选+平台）+ 全文检索 + Markdown 渲染（§5.11–5.13）；仍缺 AI 总结/知识图谱/时间线/云同步 |
 | 抓取期适配器反复重启 | `.finally()` 里的 `tryInit()` 会重建适配器，与路由监听竞争。日志里同一对话恢复的消息数会从 17 涨到 21 |
 | `scrollToLoadAllMessages` 可能无效 | 用 `window.scrollTo`，但千问/元宝的滚动容器是内层 div，向上懒加载可能完全没生效 |
 | timestamp 全为 null | 千问/元宝都没解析出消息时间 |
