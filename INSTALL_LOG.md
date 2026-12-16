@@ -118,7 +118,7 @@
 |---|---|---|---|---|
 | Chrome 159 解压 | `D:\ThreadLink-Tools\chrome159\chrome-win64\` | 440 MB | L2/L3 唯一指定浏览器 | ❌ 保留 |
 | Chrome 原始 zip | `D:\ThreadLink-Tools\chrome-download\chrome-win64.zip` | 208 MB | 重装用（MD5 `669b63db...`）| ✅ 可删（省空间）|
-| Chrome L3 profile | `D:\ThreadLink-Tools\chrome159\l3profile\` | 70 MB | 元宝抓取数据（1448 条消息）| ⚠️ 含数据，慎删 |
+| Chrome L3 profile | `D:\ThreadLink-Tools\chrome159\l3profile\` | 70 MB | 元宝真实抓取数据（2026-12-16 复核：253 会话 / 1856 消息）| ❌ 保留（数据原件）|
 | Chrome 测试 profile | `D:\ThreadLink-Tools\chrome159\test-profile\`、\shot-profile\ | <1 MB | CDP/截图临时 | ✅ 可删 |
 | Rust 编译 target | `D:\ThreadLink-Tools\cargo-target\threadlink-client\` | 6.45 GB | Tauri 编译缓存（项目内 junction 指向此处）| ✅ 可删（删后重编 10 分钟）|
 | MinGW-w64 解压 | `D:\Scoop\apps\mingw-winlibs\16.2.0-14.0.0-r1\` | 1.0 GB | GNU target 链接工具链 | ❌ 保留 |
@@ -131,6 +131,27 @@
 | exe 备份（12-15）| `D:\ThreadLink-Tools\threadlink-desktop-BEFORE-rebuild-20261215.exe` | 225 MB | 重编译前旧 debug exe 留档 | ✅ 可删（省空间）|
 | index.html 备份（12-15）| `D:\ThreadLink-Tools\index.html.BAK-20261215`、`index.html.ORIG-FINAL` | <5 KB | 诊断注入前原文留档 | ✅ 可删 |
 | Chrome 验证 profile（12-15）| `D:\ThreadLink-Tools\chrome-verify-profile\`、`webview2-diag*-profile\` | ~50 MB | 白屏诊断用独立 profile | ✅ 可删 |
+
+**2026-12-16 新增（Tauri 白屏修复 + 客户端功能补齐 + 大数据验证）**
+
+| 产物 | 路径 | 体积 | 用途 | 可删? |
+|---|---|---|---|---|
+| init-clean 隔离副本 | `D:\ThreadLink-Tools\init-clean-20261215-221745\` | 2.6 GB | git archive 导出 init + 隔离 target 编译（白屏排查）| ✅ 可删（大，省空间） |
+| tauri-hello 最小项目 | `D:\ThreadLink-Tools\tauri-hello\` | 429 KB | Hello World 最小复现（无插件、仅 tauri 依赖）| 保留（可复现） |
+| Hello 参数测试脚本/截图 | `hello-argtest-v2.py`、`-v3.py`、`-v4.py`、`argtest-shots\`、`argtest-shots-v3\`、`argtest-shots-v4\` | ~19 MB | 逐轮隔离参数测试（no-sandbox 3/3 渲染；disable-gpu 3/3 白屏）| ✅ 可删 |
+| 窗口截图工具 | `shot_window_pw.py`、`shot_window.py`、`shrink_bmp.py` | <10 KB | PrintWindow 截图与缩略 | 保留（复用于验证） |
+| 白屏修复截图 | `threadlink-fix-shots\` | 20 MB | dev 连续 2 次渲染、路由去重复截图 | ✅ 可删 |
+| 修改前备份（12-15/16） | `analytics-increment-backup-20261215\`、`tauri-config-backup-20261216\`、`router-fix-backup-20261216\`、`import-fix-backup-20261216\`、`md-render-backup-20261216\` | <100 KB | 各文件修改前留档（回退用）| 保留 |
+| 功能验证脚本/截图 | `feature-verify.cjs`、`feature-verify\`、`yuanbao-real-verify.cjs`、`yuanbao-real-verify\`、`md-verify.cjs`、`md-verify\`、`md-unit-check.cjs`、`auto-import-test.py` | ~29 MB | 端到端验证；`auto-import-test.py` 真机桌面端自动导入 | 脚本保留；截图可删 |
+| 大数据导出/验证 | `export-l3-real.cjs`、`l3-real-verify.cjs`、`l3-real-verify\`、`make-yuanbao-export.py`、`yuanbao-real-verify.cjs` | <1 MB | 从 l3profile 导出 + 252 会话 E2E | 保留（可复用） |
+| 真实测试数据 | `testdata\yuanbao-l3-export.json`（3.88 MB，252 会话/1856 消息）、`yuanbao-l3-raw.json`（4.14 MB，原始表）、`yuanbao-real-export.json`（39 KB，1 会话 24 条）、`test-export.json`（10 KB，自造 4 会话）| ~8 MB | 客户端导入测试数据 | 保留（`test-export.json` 可删） |
+| l3profile 导出副本 | `D:\ThreadLink-Tools\l3profile-export-copy\` | 44 MB | 导出时复制，避免占用原 profile | ✅ 可删 |
+| 导出/验证辅助 profile | `chrome-verify-profile\`、`webview2-diag*-profile\` 等（12-15 残留）| ~50 MB | 白屏诊断用独立 profile | ✅ 可删 |
+| **发布产物（12-16 上午，唯一交付目录）** | `D:\ThreadLink-Tools\dist\ThreadLink-Desktop-0.1.0-win-x64\`（安装包 + 便携 exe + `WebView2Loader.dll` + `README.txt`）| 26 MB | 0.1.0 发布版（含路由修复/Markdown/分析页）| **保留** |
+| 发布构建日志 | `build-release-20261216.log`、`build-release.log`、`fe-build*.log` | <100 KB | windres 失败/成功记录 | ✅ 可删 |
+| 发布验证脚本/截图 | `analytics-click-check.cjs` + `analytics-click-check\`、`desktop-release-verify.cjs`、`desktop-verify-shots\`（真机 CDP 4 张）| <1 MB | 验证分析页点卡片、真机 release | 脚本保留；截图可删 |
+| 真机验证 profile | `dist-verify-profile\` | 11 MB | release 便携版隔离 WebView2 用户数据 | ✅ 可删 |
+| 待删旧编译缓存 | `D:\ThreadLink-Tools\cargo-target\threadlink-client\target\`（7 月遗留嵌套 Cargo target，6106 个文件）| 2.8 GB | 无（旧构建残留，safe-delete 需确认）| **建议删（省空间）** |
 
 > **产物偏离修正**：曾因 E 盘满把 `src-tauri/target` 迁到 D 盘并用 `CARGO_TARGET_DIR` 环境变量，
 > 导致 exe 产物"偏离"项目路径。已改为项目内 `src-tauri\target` **junction** 指向 D 盘，

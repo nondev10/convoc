@@ -12,7 +12,7 @@
 的 AI 对话抓下来，存本地，然后做分析。
 
 **为什么做**：对话散落在各家平台，无法跨平台检索，也无法提炼。
-**当前真实状态**：采集端能跑但脆；分析端**一行代码都没有**。
+**当前真实状态**：采集端能跑但脆；分析端 client 已补上基础版（分析洞察 + 全文检索 + Markdown 渲染，见 §5.11），仍无知识图谱/时间线/云同步。
 
 ---
 
@@ -20,9 +20,10 @@
 
 ```
 extension/     Chrome MV3 扩展。唯一有实际功能的产品。★ 主战场
-client/        Tauri 2 + Vue3 桌面端。2026-12-15 已成功编译运行（详见 §5.10）；
-               但功能仍是 MVP：会话列表/详情/导入导出/基础搜索，
-               统计分析·可视化·检索**尚未实现**（README 说的是规划，不是现状）
+client/        Tauri 2 + Vue3 桌面端。2026-12-16 白屏已修 + 功能补齐（见 §5.10–5.11）：
+               会话列表/详情/导入导出、分析洞察页（概览/平台分布/角色环形/词频/趋势）、
+               全文检索（标题/正文/全部+摘要高亮）、Markdown 渲染。
+               未做：知识图谱/时间线/云同步；README 中仍含规划性描述
 website/       静态官网。基础可用
 docs/ log/ .legacy/    历史文档堆积区，多数已过期，别信
 ```
@@ -429,17 +430,73 @@ Tauri 窗口纯白，但 `npm run dev`（Vite 浏览器版）正常。本轮做�
 | **纯静态 HTML 对照** | ⚠️ **把 index.html 换成无 JS/CSP 的纯 HTML（红底文字），Tauri 窗口依然纯白** → 铁证：WebView2 根本没加载任何页面 |
 | CDP 调试通道 | WebView2 端口能连但所有命令超时、页面 URL 为空 → WebView2 渲染进程无响应 |
 
-**最终判断**：白屏不是 ThreadLink 代码问题，是**这台机器上 WebView2 运行时（158.0.4370.61）
+**最终判断（2026-12-15，部分结论已在 12-16 修正，见 §5.11）**：白屏不是 ThreadLink 代码问题，是**这台机器上 WebView2 运行时（158.0.4370.61）
 在该 Tauri 应用里无法导航/渲染任何内容**（连纯静态 HTML 都不显示）。`npm run dev` 用的是 Chrome
-独立环境，所以正常。可能的后续方向：① 换 WebView2 Runtime 版本 / 重装；② 改用 Tauri 的 WRY 其他后端；
-③ 放弃 Tauri 桌面壳，直接把 Vite 版作为交付形态。**已放弃继续修**——client 是空壳，且环境层面问题不值得深挖。
+独立环境，所以正常。
+> ⚠️ 12-15 写的「已放弃继续修」**已作废**：12-16 定位到 `--no-sandbox` 可稳定渲染，白屏已修复，见 §5.11。
 
 本轮文件状态：`src/index.html` 已 `git checkout` 还原；`index.html`（根）已还原原文；
 `dist` 已用还原后的 index 重建；`Cargo.toml` 保留 `custom-protocol` feature（合理修复，无害）。
 诊断脚本/截图/日志/exe 备份均在 `D:\ThreadLink-Tools\`，已登记 INSTALL_LOG.md 第四节。
 
-**数据现状**：客户端 WebView2 用独立 IndexedDB，和扩展/Chrome 测试 profile 的数据**不通**。
-先前 Chrome 抓取的 1448 条消息在 `chrome159/l3profile`，要看得先导出 JSON 再走客户端 import。
+**数据现状（2026-12-16 更新）**：客户端 WebView2 用独立 IndexedDB，和扩展/Chrome 测试 profile 的数据**不通**，需导出 JSON 再走客户端 import。
+`chrome159/l3profile` 里的真实元宝抓取已由 `D:\ThreadLink-Tools\export-l3-real.cjs` 导出为
+`D:\ThreadLink-Tools\testdata\yuanbao-l3-export.json`：**252 会话 / 1856 消息 / 1,264,281 字**（platform 全为 yuanbao，user 934 / assistant 922；导出时因空会话丢弃 1 条）。
+另有小样本 `testdata/yuanbao-real-export.json`（1 会话 24 条，来自 `inbox/yuanbao-api-probe.json`）。
+> 注意：导出会话的 createdAt/updatedAt 都是抓取时间 2026-12-15（扩展没拿到原始时间），界面会都显示「今天」。
+
+### 5.11 Tauri 白屏根因与修复 + 客户端功能补齐（2026-12-16）
+
+**白屏修复（`--no-sandbox`）**
+- 逐项验证：最小 `tauri-hello` Hello World 也白屏 → 环境层。逐轮隔离测试（每轮清进程树 + PrintWindow 单张截图留证，3 轮/配置）：
+  - `--disable-gpu`：3/3 白屏（浅灰 RGB 224）
+  - `--no-sandbox`：3/3 稳定渲染
+- 误判纠正：早期 `--disable-gpu` 那次「渲染成功」其实是 devUrl 无服务时 WebView2 的「127.0.0.1 拒绝连接」错误页（同为深色底，只用像素比例会误判）；之后在 1440 起真实静态页面复测，结果如上。
+- 修复位置：`client/src-tauri/tauri.conf.json` 的窗口配置加
+  `"additionalBrowserArgs": "--no-sandbox --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"`
+  （Tauri 设此字段会覆盖默认参数，所以显式带上原默认 disable-features）。备份：`D:\ThreadLink-Tools\tauri-config-backup-20261216\`。
+- 验证：不设环境变量、只靠配置，dev 模式连续启动 2 次渲染正常（WebView2 命令行确认带 `--no-sandbox`）；截图与脚本见 INSTALL_LOG §4。
+
+**路由重复渲染修复**
+- init 提交 `afe34ba` 自带 bug：`main.ts` 挂载 `App.vue`，`router.ts` 的 `'/'` 又渲染 `App.vue` → 侧栏渲染两遍。
+- 修法：`router.ts` 改为两条平级路由都渲染 `ConversationDetail.vue`（`/` 空状态、`/conversation/:id` 详情）。备份：`router-fix-backup-20261216`。
+
+**功能补齐（client，保留 Vue 3 + 手写 SVG/CSS 图表，零新增依赖）**
+- 分析洞察页（`src/utils/analytics.ts`、`src/views/AnalyticsView.vue`）：概览卡（会话/消息/字数/平台）、平台分布条形、角色占比环形、高频词 Top30（轻量 n-gram + 停用词）、月度消息趋势；`App.vue` 加「会话 / 分析」切换。
+- 全文检索（`db.getAllMessagesAll()`、store 的 `searchScope/contentMatches/searchContent`、`ConversationList.vue`）：标题/正文/全部三范围，正文懒构建索引 + 150ms 防抖，命中卡片显示摘要片段并高亮关键词。
+- Markdown 渲染（`src/utils/markdown.ts` + `ConversationDetail.vue`）：零依赖、先全量转义再套标签（防 XSS），链接仅允许 http/https；支持标题/粗斜体/删除线/行内码/代码块/有序无序嵌套列表/引用/表格/分割线；有序列表用 `<li value>` 保留原编号；详情页用 `v-html` + computed 缓存。
+- 导入报错改进（`importFile` + `App.vue`）：剥离 BOM、JSON 解析失败给中文提示、缺少 `conversations` 时列出顶层字段、空会话报错；alert 带文件名（inbox 里 `threadlink-real-*.json` 实为探针诊断，易误选）。
+- 验证：`npm run build` 通过；无头 Chrome 大数据 E2E（`l3-real-verify.cjs`）：导入 252 会话/1856 消息 9.8s；标题搜「优先级」命中 1；正文搜「手机」命中 35（38 个高亮 mark）；全部 36；分析页 252 / 1856 / 1,264,281 / 1；详情页 Markdown 列表/加粗正常。截图 `D:\ThreadLink-Tools\l3-real-verify\01..06.png`；真机桌面端导入 + 详情截图同目录 `desktop-*.bmp`。
+- 代码已按主题提交到 `client/` 仓库：`0cb1998`（白屏 `--no-sandbox`）、`562d5f4`（Markdown 渲染）、`d23e19d`（分析洞察 + 全文检索 + 导入报错 + 标签页路由化，另含 §5.12 的修复）。
+
+### 5.12 分析页点会话无响应修复 + 发布产物整理（2026-12-16 上午）
+
+**现象与根因**
+- 导入 `yuanbao-l3-export.json` 后若停在「分析」标签，点左侧会话卡片：URL 变成 `/conversation/...`，页面却仍是分析页；在「会话」标签下则正常——所以看起来「有时能有时不能」。
+- 根因：分析页由 `App.vue` 本地 `currentView` 的 `v-if` 渲染，把 `<router-view>` 挡住；`router.push` 不改变 `currentView`。
+
+**修法**
+- 分析页改为路由 `/analytics`（`router.ts` 懒加载 `AnalyticsView.vue`，加 catch-all 重定向 `/`）。
+- `App.vue` 去掉 `currentView`，标签高亮改由 `route.name` 计算，点击标签用 `router.push`。
+
+**验证**
+- 无头 Chrome（`analytics-click-check.cjs`，dev 跑在 1420）：导入 252 卡片 → 点「分析」→ `/analytics` → 点卡片 → `/conversation/...`，`.analytics` 0 个、气泡 2 条 → 再点「分析」高亮正确 → 点「会话」回 `/`。截图 `D:\ThreadLink-Tools\analytics-click-check\01..03.png`。
+- 真机 release（`desktop-release-verify.cjs`）：直接启动便携版 exe，设 `WEBVIEW2_USER_DATA_FOLDER` + `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`，CDP 连上真实 WebView2：正常渲染 → 导入 252 会话 → 分析页点卡片打开详情（气泡 2 条）→ 切回分析页高亮正确。截图 `desktop-verify-shots\01..04.png`。
+
+**发布构建（`npm run tauri:build`）踩坑**
+- 直接在默认 shell 跑会失败：`tauri-winres` panic `NotAttempted("windres")`。当前 Rust 是 `stable-x86_64-pc-windows-gnu`，windres 在 Scoop mingw，不在默认 PATH。
+- 正确命令（Git Bash）：
+  `export PATH="/d/Scoop/apps/mingw-winlibs/current/mingw64/bin:$PATH" && npm run tauri:build`
+- `tauri.conf.json` 没配 `beforeBuildCommand`：打包前先 `npm run build` 更新 `client/dist`，否则 exe 内嵌旧前端。
+- 便携版不能只拷 exe：缺 `WebView2Loader.dll` 会以 `0xC0000135` 秒退；exe 与 dll 同目录即可。
+
+**产物布局（以后只认这里）**
+`D:\ThreadLink-Tools\dist\ThreadLink-Desktop-0.1.0-win-x64\`
+- `ThreadLink-Desktop-0.1.0-setup.exe`（3.8 MB，NSIS 安装包）
+- `ThreadLink-Desktop-0.1.0-portable.exe`（21.9 MB）+ `WebView2Loader.dll`（160 KB）
+- `README.txt`（用法）
+
+Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`（项目内 `src-tauri/target` 是指向它的 junction）。其中 7 月遗留的嵌套 `target\`（2.8 GB，6106 个文件）已被 safe-delete 钩子拦下，**待确认后删除**。
 
 ---
 
@@ -447,7 +504,7 @@ Tauri 窗口纯白，但 `npm run dev`（Vite 浏览器版）正常。本轮做�
 
 | 问题 | 说明 |
 |---|---|
-| **分析层 0%** | 词频/词云/检索/总结/知识图谱/时间线全没做。这是产品差异化核心，但一行代码都没有 |
+| **分析层仅基础版** | client 已做分析洞察（概览/平台分布/角色环形/词频 Top30/月度趋势）+ 全文检索 + Markdown 渲染（§5.11）；仍缺 AI 总结/知识图谱/时间线/云同步 |
 | 抓取期适配器反复重启 | `.finally()` 里的 `tryInit()` 会重建适配器，与路由监听竞争。日志里同一对话恢复的消息数会从 17 涨到 21 |
 | `scrollToLoadAllMessages` 可能无效 | 用 `window.scrollTo`，但千问/元宝的滚动容器是内层 div，向上懒加载可能完全没生效 |
 | timestamp 全为 null | 千问/元宝都没解析出消息时间 |
