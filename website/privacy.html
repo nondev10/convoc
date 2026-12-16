@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>隐私 — ThreadLink</title>
+  <title>隐私条款 — ThreadLink</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,42 +12,56 @@
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <svg class="mark" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
-          <path d="M14.25 27.75H24.4Q26.98 26.47 27.9 23.75Q29.74 25.55 28.4 27.75H28.75A5 5 0 0 1 33.75 32.75V32.75A5 5 0 0 1 28.75 37.75H14.25A5 5 0 0 1 9.25 32.75V32.75A5 5 0 0 1 14.25 27.75Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M14.25 27.75H24.4Q26.98 26.47 27.9 23.75Q29.74 25.55 28.4 27.75H28.75A5 5 0 0 1 33.75 32.75V32.75A5 5 0 0 1 28.75 37.75H14.25A5 5 0 0 1 9.25 32.75V32.75A5 5 0 0 1 14.25 27.75Z" fill="#FFFFFF" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
           <path d="M19.25 10.25H33.75A5 5 0 0 1 38.75 15.25V16.75A5 5 0 0 1 33.75 21.75H23.86Q20.86 23 20.61 26.25Q17.16 25.16 18.36 21.75H19.25A5 5 0 0 1 14.25 16.75V15.25A5 5 0 0 1 19.25 10.25Z" fill="currentColor"/>
         </svg>
         <span class="brand-name">ThreadLink</span>
       </a>
       <nav class="nav-links">
-        <a href="platforms.html">平台</a>
-        <a href="features.html">能力</a>
-        <a href="workflow.html">使用</a>
+        <a href="docs/index.html">文档</a>
+        <a href="docs/index.html#guide">指南</a>
         <a href="download.html">下载</a>
         <a class="active" href="privacy.html">隐私</a>
+        <a href="projects.html">项目</a>
       </nav>
-      <span class="ver">v0.1.0 · Windows</span>
     </div>
   </header>
 
   <main class="page">
     <div class="page-head">
-      <a class="back" href="index.html">← 返回首页</a>
-      <h1>数据不出本机。</h1>
-      <p>没有账号，没有同步服务，没有遥测。对话只写进你电脑上的 IndexedDB 与本地文件。</p>
+      <a class="back" href="index.html">返回首页</a>
+      <h1>隐私条款</h1>
+      <p>本条款说明 ThreadLink 如何处理你的对话数据。适用于浏览器扩展与桌面客户端，最后更新：2026 年 12 月。</p>
     </div>
 
-    <section class="page-section">
-      <h2>客户端</h2>
-      <ul class="page-list">
-        <li><span class="no">01</span><h3>本地存储</h3><p>会话与消息保存在 WebView2 用户数据目录。</p></li>
-        <li><span class="no">02</span><h3>无账号</h3><p>不需要注册，也没有云端同步。</p></li>
-        <li><span class="no">03</span><h3>无遥测</h3><p>不上传使用数据，不统计你的对话内容。</p></li>
-        <li><span class="no">04</span><h3>可清空</h3><p>侧栏「清空」按钮一次删除本机全部会话。</p></li>
-      </ul>
+    <section class="page-section terms">
+      <h2>一、数据收集</h2>
+      <p>扩展仅在你打开受支持平台的对话页时，读取当前页面中可见的会话列表与消息内容，用于生成导出文件。桌面客户端不会主动抓取网页，也不收集你的设备信息、浏览记录或账号凭据。</p>
     </section>
 
-    <section class="page-section">
-      <h2>扩展</h2>
-      <p class="page-note">扩展只读取当前对话页内容并写入本机浏览器存储。首次导入后，桌面端不再依赖浏览器在线。</p>
+    <section class="page-section terms">
+      <h2>二、数据存储</h2>
+      <p>扩展采集的数据保存在你本机浏览器的本地存储中；导入桌面端后，会话与消息保存在本机 WebView2 用户数据目录的 IndexedDB 中。ThreadLink 不运营任何云端存储服务，也没有账号体系或跨设备同步。</p>
+    </section>
+
+    <section class="page-section terms">
+      <h2>三、数据使用与共享</h2>
+      <p>采集的数据只用于本机的检索、统计、阅读与导出。ThreadLink 不含遥测上报，不向第三方发送你的对话内容，也不用这些数据训练模型。导出文件生成后由你自行保管与处置。</p>
+    </section>
+
+    <section class="page-section terms">
+      <h2>四、你的控制</h2>
+      <p>你可以随时删除本机浏览器存储中的扩展数据，或在桌面客户端点侧栏「清空」删除已导入的全部会话与消息（需二次确认）。卸载扩展、删除客户端用户数据目录，即可移除本地留存。已导出的 JSON 文件不会被自动删除。</p>
+    </section>
+
+    <section class="page-section terms">
+      <h2>五、第三方与限制</h2>
+      <p>对话平台本身的隐私政策由其运营方负责。ThreadLink 只在你的设备上读取页面内容，不改变平台的账号与权限设置。请在导出与分享 JSON 文件前确认其中内容是否适合对外提供。</p>
+    </section>
+
+    <section class="page-section terms">
+      <h2>六、条款变更</h2>
+      <p>如功能调整导致数据处理方式变化，本页会同步更新并标注日期。源码公开，可核对实际行为：<a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">GitHub 仓库</a>。</p>
     </section>
   </main>
 
@@ -55,7 +69,7 @@
     <div class="footer-inner">
       <a href="index.html">© 2026 ThreadLink</a>
       <span class="dot">·</span>
-      <span>extension / client / website 分离仓库结构</span>
+      <a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
 </body>

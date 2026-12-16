@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文档 — ThreadLink</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+          <path d="M14.25 27.75H24.4Q26.98 26.47 27.9 23.75Q29.74 25.55 28.4 27.75H28.75A5 5 0 0 1 33.75 32.75V32.75A5 5 0 0 1 28.75 37.75H14.25A5 5 0 0 1 9.25 32.75V32.75A5 5 0 0 1 14.25 27.75Z" fill="#FFFFFF" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M19.25 10.25H33.75A5 5 0 0 1 38.75 15.25V16.75A5 5 0 0 1 33.75 21.75H23.86Q20.86 23 20.61 26.25Q17.16 25.16 18.36 21.75H19.25A5 5 0 0 1 14.25 16.75V15.25A5 5 0 0 1 19.25 10.25Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">ThreadLink</span>
+      </a>
+      <nav class="nav-links">
+        <a class="active" href="index.html">文档</a>
+        <a href="index.html#guide">指南</a>
+        <a href="../download.html">下载</a>
+        <a href="../privacy.html">隐私</a>
+        <a href="../projects.html">项目</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <a class="back" href="../index.html">返回首页</a>
+      <h1>文档</h1>
+      <p>平台、能力与快速开始的实际操作路径。按需要直达对应章节。</p>
+      <nav class="doc-toc" aria-label="文档章节">
+        <a class="btn ghost" href="#platforms">支持平台</a>
+        <a class="btn ghost" href="#features">能力</a>
+        <a class="btn ghost" href="#guide">快速开始</a>
+      </nav>
+    </div>
+
+    <section class="page-section" id="platforms">
+      <h2>支持平台</h2>
+      <p class="page-note">扩展在下列平台的对话页识别会话，保存前校验列表与正文；校验不通过的条目直接丢弃。</p>
+      <div class="platform-grid">
+        <div class="platform-item"><strong>ChatGPT</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>Claude</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>Gemini</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>Kimi</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>通义千问</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>DeepSeek</strong><span>对话页采集 · 已适配</span></div>
+        <div class="platform-item"><strong>腾讯元宝</strong><span>对话页采集 · 已适配</span></div>
+      </div>
+      <p class="page-note">平台页面结构会变动。发现某个平台不再保存时，先看扩展自检导出的选择器状态，再改适配器。</p>
+    </section>
+
+    <section class="page-section" id="features">
+      <h2>能力</h2>
+      <ul class="page-list">
+        <li>
+          <span class="no">01</span>
+          <h3>采集</h3>
+          <p>浏览对话页时由扩展识别并保存；列表与正文分离校验，按平台去重。</p>
+        </li>
+        <li>
+          <span class="no">02</span>
+          <h3>档案库</h3>
+          <p>桌面端按会话归档，支持标题、正文或全部范围检索，可按平台筛选；Ctrl+F 聚焦搜索框，Esc 清空。</p>
+        </li>
+        <li>
+          <span class="no">03</span>
+          <h3>分析</h3>
+          <p>平台分布、词频 Top30、月度趋势，随筛选与数据变化重算；统计口径可选全部会话或仅当前筛选。</p>
+        </li>
+        <li>
+          <span class="no">04</span>
+          <h3>整理</h3>
+          <p>扩展导出 JSON；桌面端点「导入 JSON」或直接拖入窗口批量写入。清空本机数据需二次确认。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="page-section" id="guide">
+      <h2>快速开始</h2>
+      <ul class="page-list">
+        <li>
+          <span class="no">01</span>
+          <h3>安装扩展</h3>
+          <p>在支持的平台打开对话页，由扩展识别并保存会话，再导出为 JSON 文件。</p>
+        </li>
+        <li>
+          <span class="no">02</span>
+          <h3>导入桌面端</h3>
+          <p>打开客户端，点侧栏「导入 JSON」，或把文件拖进窗口。导入结果会提示会话数与消息数；中途失败会说明原因。</p>
+        </li>
+        <li>
+          <span class="no">03</span>
+          <h3>检索与复盘</h3>
+          <p>会话页搜索、筛选与阅读；切到「分析」查看分布与趋势。数据只在本机，需要换机时自行转移导出的 JSON。</p>
+        </li>
+      </ul>
+      <p class="page-note">还没有客户端？先去<a href="../download.html">下载页</a>取安装包或便携版。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <a href="../index.html">© 2026 ThreadLink</a>
+      <span class="dot">·</span>
+      <a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -157,6 +157,7 @@
 | **待清空回收目录（12-16 中午重建）** | `D:\ThreadLink-Tools\_trash-20261216\`：`cargo-target`(6.4 GB)、`cargo-target-new`(1.4 GB)、`chrome-download`(208 MB) | ~8.2 GB | 不可复用的旧编译缓存/下载缓存，同盘 `mv` 隔离、可恢复 | **建议用户手动清空** |
 | Cargo 构建缓存（回归工作区） | `E:\Desktop\ThreadLink\client\src-tauri\target\` | ~1.2 GB | 默认 Cargo target，`client/.gitignore` 的 `**/target/` 已忽略 | 保留（加速下次打包）|
 | 工具目录其余试验场数据 | `edge-l3-link`(1.78 GB)、`edge-l3-real-profile`(1.09 GB)、`edge-e2e-login`(195 MB)、`chrome159`(535 MB) | ~3.6 GB | 前三项为一次性浏览器 profile，定期评估；`chrome159` 是验证脚本依赖，必须保留 | 定期评估 |
+| 官网 IA 验证截图（12-16 晚）| `D:\ThreadLink-Tools\website-verify-shots\`（`home-top-fixed.png`、`home-full.png`、`docs-full.png`、`favicon-on-color-mime.png` 等）| ~0.3 MB | 跑马灯 / 文档页排版 / favicon 蓝底白框目检 | ✅ 可删 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
 > 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。

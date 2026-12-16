@@ -623,6 +623,16 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
   - 文案：按钮改为「导入 JSON」；空状态提示改为「左上角 / 拖进窗口」（原文案写的是「右上角」，与实际位置不符）。
 - **验证**：`D:\ThreadLink-Tools\ux-verify.cjs`（无头 Chrome，用真实 `drop` 事件导入 252 会话）25/25 通过，覆盖空状态文案、非法文件提示、成功提示与用时、列表不闪加载态、滚动归零、复制到剪贴板、正文搜索计数 `35 / 252`、清除、Ctrl+F / Esc、键盘打开会话、无运行时错误；截图 `uiux-shots\ux-01..03`。
 
+### 5.17 官网信息架构重做（2026-12-16 晚）
+
+- **用户逐条反馈的处理**：①平台改成文档页；②能力并入文档、首页删重复 section；③「使用」改名「指南」，作为文档 `#guide` 章节的跳转入口，不另建重复页；④下载页保留并挂 GitHub Releases；⑤隐私页从要点摘要改为真正的隐私条款（六条）；⑥新增「项目」页承载仓库窗口、组成部分与友链；⑦移除导航里的 `v0.1.0 · Windows` 徽标；⑧首页按钮改「下载」「快速开始」；⑨「已支持」静态名条改为平台名无缝滚动跑马灯（CSS `@keyframes`，悬停暂停，`prefers-reduced-motion` 降级为横向滚动）；⑩去掉「查看完整能力 →」这类朴素箭头链接，改用按钮样式；⑪删掉挤在宽栏里的三张「使用」卡片；⑫旧首页保留对照。
+- **目录分区**：旧版 6 页 + 样式 + assets 完整快照到 `website\legacy\v0\`，父仓库 `.gitignore` 增加 `website/legacy/` 使其不进提交，本地可直接打开对照。新站为 `index.html`、`docs/index.html`、`download.html`、`privacy.html`、`projects.html`；`features.html` / `workflow.html` / `platforms.html` 已删除（快照仍在）。
+- **Logo 白框修正**：`logo.svg` / `favicon.svg` 及所有内联 mark 的下方气泡从 `fill="none"` 改为 `fill="#FFFFFF"` + 描边——此前「白色」只是白色背景透出来的，favicon 在浅色/彩色底上露馅。桌面端 svg 图标生成不受影响（图标始终深色）。
+- **仓库**：远端 `https://github.com/nondev10/threadlink-ai.git`；代码已推送，但 0.1.0 安装包尚未上传到 Releases，下载页据实说明，不伪造发布链接。
+- **规范**：`AGENTS.md` 新增铁律 13——用户一次列举超过 3 条建议时，必须清单逐条列出并逐条交代处理结果，不得合并成泛泛一句。
+- **踩坑**：①跑马灯 `.platform-track { width: max-content }` 作为 grid item 的子元素，会把 `.hero` 第一列撑爆、右侧 `.hero-visual` 缩成 0 宽（截图像素证实）→ 给 `.hero-copy` 加 `min-width: 0`；②Python 3.13 `http.server` 把 `.svg` 返回成 `image/svg`，Chrome 显示破图，验证 favicon 需在自动化里覆盖 `content-type: image/svg+xml`，不是文件坏。
+- **验证**：无头 Chrome 检查首页/文档/下载/隐私/项目五页，导航五项、Hero 两个按钮、跑马灯 `platform-scroll` 动画 14 个 span、Logo 双 path 的 `fill=#FFFFFF/currentColor`、全站无 `→` 链接、站内链接 0 个 404、favicon 200、无 pageerror；截图 `D:\ThreadLink-Tools\website-verify-shots\`（已登记 INSTALL_LOG §4）。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）

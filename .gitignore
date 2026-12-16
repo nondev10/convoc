@@ -1,0 +1,12 @@
+﻿
+# 临时分析文件
+_analyze*.txt
+.obsidian/
+.venv/
+
+# 数据清洗备份（可能含真实对话，绝不入库）
+.backup/
+
+# 官网旧版首页快照（本地对照用，不进提交）
+website/legacy/
+
