@@ -159,6 +159,8 @@
 | 工具目录其余试验场数据 | `edge-l3-link`(1.78 GB)、`edge-l3-real-profile`(1.09 GB)、`edge-e2e-login`(195 MB)、`chrome159`(535 MB) | ~3.6 GB | 前三项为一次性浏览器 profile，定期评估；`chrome159` 是验证脚本依赖，必须保留 | 定期评估 |
 | 官网验证截图（12-16/17）| `D:\ThreadLink-Tools\website-verify-shots\`（`home-top-fixed.png`、`favicon-on-color-mime.png`、`home-v2-full.png`、`docs-v2-full.png`、`privacy-v2-full.png`、`desktop-v4-mono.png`、`mobile-v4-home.png`、`desktop-v5-light.png`、`desktop-v5-dark.png`、`desktop-v5-simulated-forced-dark.png`、`mobile-v5-home.png` 等）| ~1 MB | 横贯跑马灯 / 首页内容恢复 / 子页扩充 / 真实品牌图标深浅模式 / 移动端汉堡菜单与单按钮目检 | ✅ 可删 |
 | 平台图标彩色原图备份 | `D:\ThreadLink-Tools\website-icon-backup-20261217\`（`chatgpt.png` / `kimi.png` / `yuanbao.png`）| ~4 KB | 单色化前的官方 favicon 原图，可恢复 | 保留，可忽略 |
+| 官网设计准则落地截图（12-17 傍晚）| `D:\ThreadLink-Tools\website-verify-shots-v6\`（`home-dark-fixed.png`、`home-menu-fixed.png`、`download-desktop.png`、`privacy-mobile.png` 等）| ~2 MB | 跑马灯无跳帧、去框化、深色模式、下拉菜单、Release 下载列表目检 | ✅ 可删 |
+| 官网改动前备份（12-17 16:37）| `D:\ThreadLink-Tools\website-backup-20261217-v5\`（6 个页面 + `style.css`，含 `docs/index.html`）| ~64 KB | DESIGN.md 落地前的页面与样式快照，可恢复 | 保留，可忽略 |
 | 图标单色化脚本 | `D:\ThreadLink-Tools\tint-platform-icons.py` | ~3 KB | 把 RGBA PNG 转成 `--ink-400` 单色，标准库无依赖，可复用 | 保留 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；

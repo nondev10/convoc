@@ -164,17 +164,28 @@
         <h2>下载</h2>
         <p>ThreadLink Desktop v0.1.0 · Windows x64。</p>
       </div>
-      <div class="dl-grid">
-        <div class="dl-card">
-          <h3>安装版</h3>
-          <p class="dl-file">ThreadLink-Desktop-0.1.0-setup.exe</p>
-          <p class="dl-size">3.8 MB · NSIS 安装向导</p>
-        </div>
-        <div class="dl-card">
-          <h3>便携版</h3>
-          <p class="dl-file">ThreadLink-Desktop-0.1.0-portable.exe</p>
-          <p class="dl-size">21.9 MB · 与 WebView2Loader.dll 同目录</p>
-        </div>
+      <div class="release">
+        <ul class="release-assets">
+          <li>
+            <div class="asset-info">
+              <strong>ThreadLink-Desktop-0.1.0-setup.exe</strong>
+              <span>3.8 MB · 安装版</span>
+            </div>
+            <button class="asset-btn" type="button" data-download="ThreadLink-Desktop-0.1.0-setup.exe" aria-label="下载安装版" title="下载安装版">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zM5 19h14v2H5V19z"/></svg>
+            </button>
+          </li>
+          <li>
+            <div class="asset-info">
+              <strong>ThreadLink-Desktop-0.1.0-portable.exe</strong>
+              <span>21.9 MB · 便携版</span>
+            </div>
+            <button class="asset-btn" type="button" data-download="ThreadLink-Desktop-0.1.0-portable.exe" aria-label="下载便携版" title="下载便携版">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zM5 19h14v2H5V19z"/></svg>
+            </button>
+          </li>
+        </ul>
+        <p class="release-hint">v0.1.0 尚未上传到 Releases，下载按钮暂为占位。</p>
       </div>
       <p class="dl-note">首次使用：打开客户端，点 <em>导入 JSON</em>，或把导出文件拖进窗口。数据只写入本机。</p>
       <p class="page-note"><a class="btn ghost" href="download.html">下载说明</a></p>
@@ -214,10 +225,8 @@
       <a href="index.html">© 2026 ThreadLink</a>
       <span class="dot">·</span>
       <a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">GitHub</a>
-      <span class="dot">·</span>
-      <span>extension / client / website 分区管理</span>
     </div>
   </footer>
-
+  <script src="assets/site.js" defer></script>
 </body>
 </html>

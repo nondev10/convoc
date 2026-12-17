@@ -49,16 +49,44 @@
       <p>需要 64 位 Windows。客户端使用系统自带的 WebView2 Runtime 渲染界面；安装版会在缺少 Runtime 时处理，便携版需要你自行确认系统已具备 WebView2 Runtime（Windows 11 通常已内置）。</p>
     </section>
 
-    <section class="page-section terms">
-      <h2>安装版</h2>
-      <div class="file-line">ThreadLink-Desktop-0.1.0-setup.exe</div>
-      <p>约 3.8 MB · NSIS 安装向导。双击后按提示选择安装位置，完成后可从开始菜单启动。适合固定在一台电脑上长期使用。</p>
+    <section class="page-section terms" id="assets">
+      <h2>下载 v0.1.0</h2>
+      <div class="release">
+        <div class="release-head">
+          <div>
+            <h3>ThreadLink Desktop 0.1.0</h3>
+            <p>Windows x64 · 2026-12-16 构建 · 源码公开可核对</p>
+          </div>
+          <span class="release-tag">v0.1.0</span>
+        </div>
+        <ul class="release-assets">
+          <li>
+            <div class="asset-info">
+              <strong>ThreadLink-Desktop-0.1.0-setup.exe</strong>
+              <span>3.8 MB · NSIS 安装向导，适合固定电脑长期使用</span>
+            </div>
+            <button class="asset-btn" type="button" data-download="ThreadLink-Desktop-0.1.0-setup.exe" aria-label="下载安装版" title="下载安装版">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zM5 19h14v2H5V19z"/></svg>
+            </button>
+          </li>
+          <li>
+            <div class="asset-info">
+              <strong>ThreadLink-Desktop-0.1.0-portable.exe</strong>
+              <span>21.9 MB · 免安装，需与 WebView2Loader.dll 同目录</span>
+            </div>
+            <button class="asset-btn" type="button" data-download="ThreadLink-Desktop-0.1.0-portable.exe" aria-label="下载便携版" title="下载便携版">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3zM5 19h14v2H5V19z"/></svg>
+            </button>
+          </li>
+        </ul>
+        <p class="release-hint">下载入口暂为占位：v0.1.0 尚未上传到 Releases，点击按钮会提示当前状态。</p>
+      </div>
     </section>
 
     <section class="page-section terms">
-      <h2>便携版</h2>
-      <div class="file-line">ThreadLink-Desktop-0.1.0-portable.exe</div>
-      <p>约 21.9 MB · 双击即用，不写注册表。请与 <code>WebView2Loader.dll</code> 放在同一目录；缺少该 DLL 会直接退出且没有界面提示。适合放在移动硬盘或临时电脑上使用。</p>
+      <h2>两个版本怎么选</h2>
+      <p><strong>安装版</strong>写入开始菜单与卸载信息，适合长期固定在一台电脑上使用；<strong>便携版</strong>不写注册表，适合放在移动硬盘或临时电脑上，但必须和 <code>WebView2Loader.dll</code> 放在一起，缺少该 DLL 会直接退出且没有界面提示。</p>
+      <p>两个版本的功能完全一致，数据都写在本机 WebView2 用户数据目录，互不共享。换机时请转移扩展导出的 JSON 文件，而不是复制安装目录。</p>
     </section>
 
     <section class="page-section terms">
@@ -69,7 +97,7 @@
 
     <section class="page-section terms">
       <h2>发布位置</h2>
-      <p>安装包发布后统一放在 GitHub Releases。当前 0.1.0 版本尚未上传到 Releases，如需先行使用，可从仓库源码自行构建；本地构建产物位于 <code>client\release\ThreadLink-Desktop-0.1.0-win-x64\</code>，含 README.txt，该目录已被 git 忽略。</p>
+      <p>安装包发布后统一放在 GitHub Releases。当前 0.1.0 版本尚未上传到 Releases；如需先行使用，可从仓库源码自行构建，本地构建产物位于 <code>client\release\ThreadLink-Desktop-0.1.0-win-x64\</code>，该目录已被 git 忽略。</p>
       <p class="page-note"><a class="btn ghost" href="https://github.com/nondev10/threadlink-ai/releases" target="_blank" rel="noopener">GitHub Releases</a></p>
     </section>
 
@@ -86,5 +114,6 @@
       <a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
+  <script src="assets/site.js" defer></script>
 </body>
 </html>

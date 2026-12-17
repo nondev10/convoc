@@ -653,6 +653,18 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **复验**：favicon 解码成功、7 个图标同为 `rgb(138,151,165)`、移动按钮仅「快速开始」可见且背景 `rgb(247,248,250)`、390px 无横向溢出、无 pageerror；截图 `desktop-v4-mono.png`、`mobile-v4-home.png`。
 - **深色模式与按钮宽度再修正（15:16）**：用户截图显示浏览器深色下图标固定灰、对比度不足；把 4 个 SVG 的 `color` 从固定 `--ink-400` 改为 `currentColor`，3 个 PNG 从 `<img>` 改为 `<span class="platform-logo">` + CSS mask（alpha 来自 PNG，颜色 `currentColor`），并加 `@media (prefers-color-scheme: dark)` 显式配色。实测浅色图标 `rgb(91,107,124)`/透明度 .78、深色 `rgb(196,205,214)`/透明度 1；模拟强制深色背景也能跟随文字变亮。另一个问题：上一轮 `.hero-actions .btn { flex: 1 1 auto }` 把手机唯一按钮拉到 358px 满宽，违背「别碍眼」本意；改 `flex: 0 0 auto` 后按钮自然宽 98px。截图 `desktop-v5-light.png`、`desktop-v5-dark.png`、`desktop-v5-simulated-forced-dark.png`、`mobile-v5-home.png`。
 
+### 5.20 官网设计准则落地与内容专业化（2026-12-17 傍晚）
+
+- **跑马灯跳帧根因**：14 个 item 用 flex `gap: 56px`，轨道宽度含 13 个 gap，而动画位移是轨道宽 50%（隐含 6.5 个 gap），第二组起点却在第 7 个 gap 之后——实测差 27.8px，每轮都跳。改 `.platform-track { gap: 0 }` + `.platform-track .platform-item { margin-right: var(--platform-gap) }`（移动端 32px），复测两半误差 < 0.4px。
+- **页脚**：删掉面向开发者的「extension / client / website 分区管理」。
+- **文档页**：FAQ 六问加 `01`–`06` 序号，与其他章节编号体例一致。
+- **下载页**：安装版/便携版合并为 GitHub Release 风格资产列表（文件名 + 体积 + 图标按钮，按钮无文字），首页下载段同步改列表；新增 `assets/site.js`（不到 20 行）点击 alert 占位，明确 v0.1.0 未上传 Releases，不伪造链接。官网不再是「零 JS」，README 已改口径。
+- **隐私页**：从口语化 10 条说明重写为面向公众的《隐私政策与免责声明》十三条（版本/生效日期/发布主体、术语定义、收集范围、存储保留、使用目的、第三方、用户控制、安全风险、知识产权、免责声明、责任限制、未成年人、变更反馈），补齐责任边界。
+- **去框化 + 深色模式**：次级按钮去边框改悬停下划线；三步、仓库、平台网格、下载资产都去掉卡片外框，只留细线分组；补完整暗色 token 与 `color-scheme: light dark`。**坑**：元素级暗色覆盖原本写在 `style.css` 中部，被后面才定义的 `.privacy { background: var(--ink-900) }` 盖回亮色，深色下变成白底白字；已把该覆盖块移到文件末尾。
+- **移动端**：≤560px 标题、小标题、`legal-meta`、按钮统一居中，标题上下留白放大，首屏「快速开始」保持自然宽 102px；汉堡按钮去边框去底色，点击后向下展开 `calc(100vw - 32px)` 全宽菜单（`::details-content` 的 `content-visibility` 会成为绝对定位包含块，最初量到 40px，已改 `position: relative` + 右对齐修正）。
+- **DESIGN.md**：新建 `website/DESIGN.md`，把一路的「反 AI 味 / 反经典模板 / 少框 / 真实素材 / 深浅一致 / 移动端克制 / 页面性质要对」批评固化为可执行准则，避免下次重新踩审美坑。
+- **验证**：无头 Chrome 五页桌面 1440 + 移动 390，全部 200、站内链接 0 个 404、横向溢出 0；FAQ 序号 6/6、下载 alert 文案正确、下载按钮 `border: 0` 且无文字、移动标题/按钮 `text-align: center`、菜单宽 358px（视口 390）、深色下 `.privacy` 背景 `rgb(14,20,26)`、无 pageerror。截图 `D:\ThreadLink-Tools\website-verify-shots-v6\`（已登记 INSTALL_LOG §4）。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
