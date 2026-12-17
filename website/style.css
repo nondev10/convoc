@@ -145,10 +145,16 @@ body {
   color: var(--ink-700);
   font-size: 14px;
   text-decoration: none;
+  /* 系统强制颜色/高对比度下，浏览器会把 <a> 强制染成系统链接色（深蓝字/蓝底），
+     在深色导航上几乎看不清。让链接保留站点自己的配色。 */
+  forced-color-adjust: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .mobile-nav-menu a:last-child { border-bottom: 0; }
 .mobile-nav-menu a.active { color: var(--accent-700); font-weight: 600; }
 .mobile-nav-menu a:hover { color: var(--accent-700); }
+/* 同理：桌面导航与页脚链接在高对比度下也不该被强制染色 */
+.nav-links a, .brand, .footer a { forced-color-adjust: none; -webkit-tap-highlight-color: transparent; }
 
 /* ============ Hero ============ */
 .hero {
@@ -229,6 +235,9 @@ body {
 }
 
 .platform-track:hover { animation-play-state: paused; }
+
+/* 两组必须严格等宽：translateX(-50%) 才能无缝衔接。JS 按视口逐个补齐每组。 */
+.platform-group { display: flex; flex: none; }
 
 /* 间距放在每个 item 上而不是 gap：translateX(-50%) 才能精确对齐第二组起点，循环不跳 */
 .platform-track .platform-item { margin-right: var(--platform-gap); }
@@ -750,36 +759,32 @@ body {
     padding: 10px 22px;
   }
 
+  /* 只居中页面/区块标题与首屏按钮；正文、条款、列表、资产行保持左对齐，
+     全站一律居中会让长段落和编号列表读起来很诡异。 */
   .section-head, .page-head { text-align: center; }
-  .page-head .back, .legal-meta { justify-content: center; }
   .page-head h1 { font-size: 28px; margin: 18px 0 14px; }
   .page-head p { max-width: none; }
   .section-head h2 { margin-bottom: 12px; }
-  .doc-toc { justify-content: center; }
-  .page-note { text-align: center; }
-  .page-section h2, .terms h3, .row h3, .steps h3,
-  .privacy h2, .release-head { text-align: center; }
   .terms h3 { margin: 26px 0 8px; }
   .privacy h2 { font-size: 26px; margin-bottom: 20px; }
   .privacy p { max-width: none; }
-  .release-head { flex-direction: column; align-items: center; gap: 4px; }
 
   .platform-band { padding: 12px 0; }
   .platform-track { --platform-gap: 32px; animation-duration: 20s; }
   .platform-item { font-size: 13px; gap: 8px; }
   .platform-item svg, .platform-item img { width: 20px; height: 20px; }
 
-  .row { grid-template-columns: 1fr; gap: 4px; padding: 18px 4px; text-align: center; }
+  .row { grid-template-columns: 1fr; gap: 4px; padding: 18px 4px; }
   .row p { grid-column: 1 / 2; }
-  .steps li { padding: 18px 8px 8px; }
+  .steps li { padding: 18px 16px 8px; }
   .release-assets li { gap: 12px; }
   .asset-btn { width: 34px; height: 34px; }
-  .page-list li { grid-template-columns: 1fr; gap: 4px; padding: 18px 4px; text-align: center; }
+  .page-list li { grid-template-columns: 1fr; gap: 4px; padding: 18px 4px; }
   .page-list p { grid-column: 1 / 2; }
   .link-list strong { display: block; min-width: 0; }
   .page-table th, .page-table td { padding: 10px 6px; font-size: 12px; }
   .file-line, .asset-info strong { max-width: 100%; overflow-wrap: anywhere; }
-  .repo-actions { flex-wrap: wrap; justify-content: center; }
+  .repo-actions { flex-wrap: wrap; }
   .mobile-nav-menu { padding: 4px 12px 10px; }
 }
 
