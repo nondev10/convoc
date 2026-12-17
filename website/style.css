@@ -2,7 +2,6 @@
    单一雾蓝强调 + 石墨中性色；白/浅灰分段；1px 细线；无渐变无大阴影。 */
 
 :root {
-  color-scheme: light dark;
   --ink-900: #16212B;
   --ink-700: #2E3D4D;
   --ink-500: #5B6B7C;
@@ -112,9 +111,11 @@ body {
   background: var(--ink-700);
   transition: transform .2s ease, opacity .15s ease;
 }
-.mobile-nav[open] > summary span:first-child { transform: translateY(3.25px) rotate(45deg); }
+/* 三线间距 5px + 线高 1.5px：上下线各移 6.5px 才会在中线闭合成 X；
+   原先只移 3.25px（一半），两条斜线错开，看起来像叉号被盖掉一截。 */
+.mobile-nav[open] > summary span:first-child { transform: translateY(6.5px) rotate(45deg); }
 .mobile-nav[open] > summary span:nth-child(2) { opacity: 0; }
-.mobile-nav[open] > summary span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+.mobile-nav[open] > summary span:last-child { transform: translateY(-6.5px) rotate(-45deg); }
 
 .mobile-nav::details-content { transition: content-visibility .22s allow-discrete; }
 
@@ -145,16 +146,10 @@ body {
   color: var(--ink-700);
   font-size: 14px;
   text-decoration: none;
-  /* 系统强制颜色/高对比度下，浏览器会把 <a> 强制染成系统链接色（深蓝字/蓝底），
-     在深色导航上几乎看不清。让链接保留站点自己的配色。 */
-  forced-color-adjust: none;
-  -webkit-tap-highlight-color: transparent;
 }
 .mobile-nav-menu a:last-child { border-bottom: 0; }
 .mobile-nav-menu a.active { color: var(--accent-700); font-weight: 600; }
 .mobile-nav-menu a:hover { color: var(--accent-700); }
-/* 同理：桌面导航与页脚链接在高对比度下也不该被强制染色 */
-.nav-links a, .brand, .footer a { forced-color-adjust: none; -webkit-tap-highlight-color: transparent; }
 
 /* ============ Hero ============ */
 .hero {
@@ -279,7 +274,7 @@ body {
 .logo-kimi    { -webkit-mask-image: url('assets/platforms/kimi.png');    mask-image: url('assets/platforms/kimi.png'); }
 .logo-yuanbao { -webkit-mask-image: url('assets/platforms/yuanbao.png'); mask-image: url('assets/platforms/yuanbao.png'); }
 
-/* 显式深色配色：不与浏览器强制深色互相打架，细线也保持低对比 */
+/* 深色模式：仅反相中性色与底色；强调色沿用同一套值 */
 @media (prefers-color-scheme: dark) {
   :root {
     --ink-900: #E9EDF1;
@@ -292,10 +287,6 @@ body {
     --ink-100: #202A34;
     --paper:   #151B23;
     --paper-2: #1A222C;
-    --accent-600: #93B2D4;
-    --accent-700: #B2CBE4;
-    --accent-100: #263646;
-    --accent-050: #1E2B38;
   }
 }
 
@@ -722,8 +713,11 @@ body {
   .nav-links { display: none; }
   .mobile-nav { display: block; }
   .hero { grid-template-columns: 1fr; gap: 32px; padding: 56px 16px 52px; }
+  /* 示意图被挤出、hero 变单栏的这一档就把大标题推到中央，不必再等到 560px */
+  .hero-copy { text-align: center; }
   .hero h1 { font-size: 32px; }
-  .hero-actions { flex-wrap: wrap; }
+  .lede { margin-left: auto; margin-right: auto; }
+  .hero-actions { flex-wrap: wrap; justify-content: center; }
   .section { padding: 56px 16px; }
   .section-head { margin-bottom: 32px; }
   .section-head h2 { font-size: 23px; }
@@ -743,14 +737,12 @@ body {
 @media (max-width: 560px) {
   .brand-name { font-size: 15px; }
   .hero { gap: 28px; }
-  .hero-copy { text-align: center; }
   .hero h1 {
     font-size: 30px;
     line-height: 1.32;
     margin: 0 0 20px;
   }
   .lede { font-size: 13.5px; max-width: none; margin-bottom: 26px; }
-  .hero-actions { justify-content: center; }
   .hero-actions .btn { flex: 0 0 auto; text-align: center; }
   .hero-actions .hero-download { display: none; }
   .hero-actions .hero-guide {
@@ -792,6 +784,5 @@ body {
 @media (prefers-color-scheme: dark) {
   .nav { background: rgba(21, 27, 35, .92); }
   .privacy { background: #0E141A; }
-  .btn.primary { color: #0E141A; }
   .platform-item svg, .platform-logo { opacity: 1; }
 }

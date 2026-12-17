@@ -164,6 +164,9 @@
 | 官网改动前备份（12-17 夜）| `D:\ThreadLink-Tools\website-backup-20261217-v6\`（5 页 + CSS + HANDOVER + 原 DESIGN.md）| ~120 KB | 本轮跑马灯/菜单/居中改动前的完整快照，可恢复 | 保留，可忽略 |
 | 官网改动前备份（12-17 16:37）| `D:\ThreadLink-Tools\website-backup-20261217-v5\`（6 个页面 + `style.css`，含 `docs/index.html`）| ~64 KB | DESIGN.md 落地前的页面与样式快照，可恢复 | 保留，可忽略 |
 | 图标单色化脚本 | `D:\ThreadLink-Tools\tint-platform-icons.py` | ~3 KB | 把 RGBA PNG 转成 `--ink-400` 单色，标准库无依赖，可复用 | 保留 |
+| 官网颜色退回前备份（12-17 18:55）| `D:\ThreadLink-Tools\website-backup-20261217-color-revert\`（`index.html` + `style.css`）| ~40 KB | 本轮颜色退回 / 叉号 / 1,856 / 居中时机改动前的完整快照，可恢复 | 保留，可忽略 |
+| 官网颜色退回验证脚本（12-17 夜）| `D:\ThreadLink-Tools\website-verify-v8.cjs` | ~5 KB | 9 项断言：主按钮浅/深色配色、导航无 forced-color 覆盖、1,856 文案、684px 标题居中+单栏、叉号旋转/中线/边界、深色按钮不浅蓝化 | 保留（可复用）|
+| 官网颜色退回验证截图（12-17 夜）| `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）| ~600 KB | 叉号闭合成 X、684px 标题居中、1,856 统计条、深色按钮未浅蓝化目检 | ✅ 可删 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
 > 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。

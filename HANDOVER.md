@@ -660,8 +660,8 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **文档页**：FAQ 六问加 `01`–`06` 序号，与其他章节编号体例一致。
 - **下载页**：安装版/便携版合并为 GitHub Release 风格资产列表（文件名 + 体积 + 图标按钮，按钮无文字），首页下载段同步改列表；新增 `assets/site.js`（不到 20 行）点击 alert 占位，明确 v0.1.0 未上传 Releases，不伪造链接。官网不再是「零 JS」，README 已改口径。
 - **隐私页**：从口语化 10 条说明重写为面向公众的《隐私政策与免责声明》十三条（版本/生效日期/发布主体、术语定义、收集范围、存储保留、使用目的、第三方、用户控制、安全风险、知识产权、免责声明、责任限制、未成年人、变更反馈），补齐责任边界。
-- **去框化 + 深色模式**：次级按钮去边框改悬停下划线；三步、仓库、平台网格、下载资产都去掉卡片外框，只留细线分组；补完整暗色 token 与 `color-scheme: light dark`。**坑**：元素级暗色覆盖原本写在 `style.css` 中部，被后面才定义的 `.privacy { background: var(--ink-900) }` 盖回亮色，深色下变成白底白字；已把该覆盖块移到文件末尾。
-- **移动端**：≤560px 标题、小标题、`legal-meta`、按钮统一居中，标题上下留白放大，首屏「快速开始」保持自然宽 102px；汉堡按钮去边框去底色，点击后向下展开 `calc(100vw - 32px)` 全宽菜单（`::details-content` 的 `content-visibility` 会成为绝对定位包含块，最初量到 40px，已改 `position: relative` + 右对齐修正）。
+- **去框化 + 深色模式**：次级按钮去边框改悬停下划线；三步、仓库、平台网格、下载资产都去掉卡片外框，只留细线分组；补中性色暗色 token（`--ink-*`/`--paper-*`）。**坑**：元素级暗色覆盖原本写在 `style.css` 中部，被后面才定义的 `.privacy { background: var(--ink-900) }` 盖回亮色，深色下变成白底白字；已把该覆盖块移到文件末尾。注：`color-scheme: light dark` 与深色强调色/按钮配色后来按用户要求全部退回，见 §5.22。
+- **移动端**：≤560px 标题、小标题、`legal-meta`、按钮统一居中，标题上下留白放大，首屏「快速开始」保持自然宽 102px；汉堡按钮去边框去底色，点击后向下展开 `calc(100vw - 32px)` 全宽菜单（`::details-content` 的 `content-visibility` 会成为绝对定位包含块，最初量到 40px，已改 `position: relative` + 右对齐修正）。hero 大标题的居中时机后来上移到 ≤900px，见 §5.22。
 - **可复用经验**：用户指出审美/协作准则不该只放官网，已并入 §7.3「可复用经验（跨项目 · AI 做软件时参考）」，`website/DESIGN.md` 删除；§7.3 是唯一可信版本。两处 AGENTS.md 的「改文档」流程都补了指向 §7.3 的条目，避免漏更新。
 - **验证**：无头 Chrome 五页桌面 1440 + 移动 390，全部 200、站内链接 0 个 404、横向溢出 0；FAQ 序号 6/6、下载 alert 文案正确、下载按钮 `border: 0` 且无文字、移动标题 `text-align: center`、菜单宽 358px（视口 390）、深色下 `.privacy` 背景 `rgb(14,20,26)`、无 pageerror。截图 `D:\ThreadLink-Tools\website-verify-shots-v6\`（已登记 INSTALL_LOG §4）。
 
@@ -672,6 +672,16 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **导航加「首页」**：五页桌面导航与手机菜单第一位都加「首页」（本页 active），避免用户不知道点 Logo 回首页。
 - **移动端居中范围**：用户指出没要求「所有标题居中」。撤销 `.page-section h2`/`.terms h3`/`.row h3`/`.steps h3`/`.privacy h2`/`.release-head`/`.row`/`.page-list li`/`.doc-toc`/`.legal-meta`/`.page-note`/`.repo-actions` 的居中，只保留 `.section-head`/`.page-head` 标题与首屏「快速开始」居中；实测正文 `text-align: start`、标题 `center`。
 - **验证**：五页桌面 200 + 导航六项且 active 正确 + 0 坏链 + 0 溢出；移动 390 标题居中/正文左对齐/菜单首位首页；跑马灯组宽 1639px > 视口；forced-colors 菜单字深灰可读；无 pageerror。截图 `D:\ThreadLink-Tools\website-verify-shots-v7\`。
+
+### 5.22 颜色改动全部退回、叉号闭合与标题居中时机（2026-12-17 夜）
+
+- **背景**：用户看上一轮菜单截图后指出「不是颜色问题，是叉叉被盖住了一部分」，并要求「把你所有关于颜色的修改退回」。即 §5.21 的 forced-colors 蓝字修复与 §5.20 的按钮深色配色都属于**误判/过度改进**，全部撤销。
+- **颜色退回**：删掉 `color-scheme: light dark`；删掉 `.mobile-nav-menu a` 与 `.nav-links a, .brand, .footer a` 上的 `forced-color-adjust: none`；删掉深色 `:root` 里的 `--accent-600/700/100/050` 覆盖（强调色全局统一 `#3D5A80`）；删掉末尾深色块的 `.btn.primary { color: #0E141A }`。中性色 `--ink-*`/`--paper*` 的深色反相保留（这是深色模式本身，不是「按钮颜色改动」）。实测浅色与 `colorScheme: dark` 下主按钮均 `rgb(61,90,128)` + 白字。
+- **叉号根因（几何，不是颜色、不是遮挡）**：三线间距 `gap: 5px` + 线高 `1.5px`，第一线与第三线的**中心相距 6.5px**；原 CSS 用 `translateY(±3.25px)`（正好一半），两线错开、只交叉出 `>` 形，看起来像叉号被盖掉一截。改 `translateY(±6.5px)` 后闭合成完整 X，仍在 40×40 按钮内。**教训**：汉堡转 X 的位移量必须按「相邻线中心距 × (n-1)/2」算，别凭感觉填一半。
+- **示意图文案**：用户更认可 `legacy/888697b` 的 `1,856 / 已存档消息`（比「本地档案 / 检索 · 统计 · 导出」更像真实产品界面）；把首页 hero 内 `<svg class="app-mock">` 的统计条换回该版四根条 + 两组文字。
+- **标题居中时机**：用户要求「宽度正好到会把示意图挤出去时就把大标题推到中央」。原来 ≤900px 变单栏但标题仍左对齐、要等到 ≤560px 才居中；把 `.hero-copy { text-align: center }`、`.lede { margin-inline: auto }`、`.hero-actions { justify-content: center }` 上移到 `@media (max-width: 900px)`，560px 档只留字号/留白/按钮规则。实测 684px 下标题中心 = 视口中心 342px，正文仍保持该档设计；其他区块标题不受影响。
+- **验证**：`D:\ThreadLink-Tools\website-verify-v8.cjs` 共 9 项全过（主按钮浅/深色配色、导航无 forced-color 覆盖、1,856 文案、684px 标题居中+单栏、叉号两线旋转 45°/中线隐藏/在按钮内、深色按钮不浅蓝化）。截图 `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）。
+- **改前备份**：`D:\ThreadLink-Tools\website-backup-20261217-color-revert\`（`index.html` + `style.css`）。
 
 ---
 
@@ -750,13 +760,14 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 **⑥ 深浅模式一致**
 - 图标颜色跟随 `currentColor`：SVG 用 `fill="currentColor"`，PNG 用 CSS mask + `background-color: currentColor`，绝不写死固定灰。
-- 显式 `color-scheme: light dark` + 完整暗色 token，避免浏览器强制深色与页面样式打架。
-- 高对比度/强制颜色（`forced-colors: active`）下浏览器会把 `<a>` 强制染成系统链接色；导航链接用 `forced-color-adjust: none` 保留站点配色。
+- 深色只反相中性色（`--ink-*`/`--paper-*`），**强调色全模式保持同一值**。不要在深色下把主按钮改成浅底深字——用户会把这种未经要求的配色改动当成乱改（本轮已全部退回）。
+- 高对比度/强制颜色下浏览器可能把 `<a>` 染成系统蓝；**先确认用户说的到底是不是颜色问题**再用 `forced-color-adjust`，别看到截图就猜是颜色（本轮误判过一次，已撤销）。
 
 **⑦ 移动端克制**
-- ≤900px 收起桌面导航，≤560px **只把页面/区块标题**居中并放大上下留白；正文、条款、编号列表、资产行保持左对齐——全站一律居中读起来很诡异。
+- ≤900px 收起桌面导航；**hero 大标题在「示意图被挤出、变单栏」的那一档（≤900px）就居中**，不必等到 560px；其他页面/区块标题只在 ≤560px 居中。正文、条款、编号列表、资产行保持左对齐——全站一律居中读起来很诡异。
 - 首屏只留一个「快速开始」，背景非蓝、自然宽（`flex: 0 0 auto`），绝不能拉满整行。
 - 汉堡按钮无边框无底色，点击向下展开横贯屏宽的菜单，带过渡。
+- **汉堡转 X 的位移按几何算**：三线间距 `gap` + 线高，上下线各移「相邻线中心距 × (n-1)/2」（5px 间距 + 1.5px 线高 ⇒ 6.5px）。填一半会变成 `>` 形，看着像叉号被盖住；这不是颜色问题也不是 z-index 遮挡。
 - 跑马灯用每项 `margin-right` 而非 flex `gap`，且**一组宽度必须 ≥ 视口**（按视口逐项克隆补齐），否则滚到后半程右侧露白。
 - 390/320px 必须实测 `scrollWidth - innerWidth = 0`。
 
