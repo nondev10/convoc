@@ -85,6 +85,53 @@ body {
 .nav-links a:hover { color: var(--ink-900); }
 .nav-links a.active { color: var(--ink-900); font-weight: 600; }
 
+/* 手机菜单：纯 details/summary，无 JS 依赖 */
+.mobile-nav { display: none; position: relative; margin-left: auto; }
+.mobile-nav > summary {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  border: 1px solid var(--ink-200);
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-nav > summary::-webkit-details-marker { display: none; }
+.mobile-nav > summary span {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  margin: 0 auto;
+  background: var(--ink-700);
+}
+.mobile-nav[open] > summary { background: var(--ink-100); border-color: var(--ink-300); }
+.mobile-nav-menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 168px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(22, 33, 43, .10);
+  z-index: 20;
+}
+.mobile-nav-menu a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--ink-700);
+  font-size: 14px;
+  text-decoration: none;
+}
+.mobile-nav-menu a.active,
+.mobile-nav-menu a:hover { background: var(--accent-050); color: var(--ink-900); }
+
 /* ============ Hero ============ */
 .hero {
   max-width: 1080px;
@@ -172,6 +219,13 @@ body {
   width: 22px;
   height: 22px;
   color: var(--ink-400);
+  flex: none;
+}
+
+.platform-item img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
   flex: none;
 }
 
@@ -427,19 +481,19 @@ body {
   gap: 12px;
 }
 
-.platform-item {
+.platform-grid .platform-item {
   border: 1px solid var(--ink-150);
   border-radius: 10px;
   padding: 16px 18px;
 }
 
-.platform-item strong {
+.platform-grid .platform-item strong {
   display: block;
   font-size: 15px;
   margin-bottom: 4px;
 }
 
-.platform-item span {
+.platform-grid .platform-item span {
   font-size: 13px;
   color: var(--ink-500);
 }
@@ -545,21 +599,45 @@ body {
 
 /* ============ 响应式 ============ */
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; }
-  .hero h1 { font-size: 34px; }
+  .nav-inner { height: 56px; padding: 0 16px; gap: 12px; }
   .nav-links { display: none; }
-  .repo-card { flex-direction: column; align-items: flex-start; }
+  .mobile-nav { display: block; }
+  .hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 16px 44px; }
+  .hero h1 { font-size: 32px; }
+  .hero-actions { flex-wrap: wrap; }
+  .section { padding: 48px 16px; }
+  .section-head { margin-bottom: 26px; }
+  .section-head h2 { font-size: 22px; }
+  .page { padding: 36px 16px 64px; }
+  .page-head { margin-bottom: 32px; }
+  .page-head h1 { font-size: 26px; }
+  .privacy-inner { padding: 48px 16px; }
+  .footer-inner { padding: 20px 16px; }
+  .repo-card { flex-direction: column; align-items: flex-start; gap: 18px; padding: 20px; }
   .platform-grid { grid-template-columns: 1fr; }
   .row { grid-template-columns: 40px 140px 1fr; }
   .steps { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
-  .row { grid-template-columns: 32px 1fr; }
+  .brand-name { font-size: 15px; }
+  .hero { padding-top: 36px; }
+  .hero h1 { font-size: 28px; }
+  .lede { font-size: 13.5px; }
+  .hero-actions .btn { flex: 1 1 auto; text-align: center; }
+  .platform-band { padding: 12px 0; }
+  .platform-track { gap: 32px; animation-duration: 20s; }
+  .platform-item { font-size: 13px; gap: 8px; }
+  .platform-item svg, .platform-item img { width: 20px; height: 20px; }
+  .row { grid-template-columns: 32px 1fr; padding: 14px 4px; }
   .row p { grid-column: 2 / 3; }
+  .steps li { padding: 18px 16px; }
   .dl-grid { grid-template-columns: 1fr; }
+  .dl-card { padding: 20px 18px; }
   .page-list li { grid-template-columns: 40px 1fr; }
   .page-list p { grid-column: 2 / 3; }
   .link-list strong { display: block; min-width: 0; }
   .page-table th, .page-table td { padding: 10px 6px; font-size: 12px; }
+  .file-line, .dl-file { max-width: 100%; overflow-wrap: anywhere; }
+  .repo-actions { flex-wrap: wrap; }
 }

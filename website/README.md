@@ -12,8 +12,8 @@ website/
 ├── download.html         下载（安装版 / 便携版 / GitHub Releases）
 ├── privacy.html          隐私条款
 ├── projects.html         项目与友链（仓库 / 组成部分 / 友链）
-├── style.css             全站样式
-├── assets/               logo.svg、favicon.svg
+├── style.css             全站样式（含 900/560px 响应式与手机汉堡菜单）
+├── assets/               logo.svg、favicon.svg、platforms/（真实品牌图标 + SOURCES.md）
 └── legacy/               所有历史版本快照 + index.html 对照索引（本地对照，已被 git 忽略）
 ```
 
@@ -39,5 +39,7 @@ cd website
 ## 改动约定
 
 - Logo 几何源在 `assets/logo.svg`；下方气泡必须是真实白色填充 + 描边，不能靠白色背景显白。改 Logo 时同步 favicon、各页内联 SVG、客户端 `App.vue` 与 `gen-brand-icons.mjs`。
-- 平台跑马灯是横贯全宽的 `.platform-band`（浅灰底 + 上下细线，参考 QClaw clients），`.platform-track` 用 CSS 动画 28s 线性循环、悬停暂停、`prefers-reduced-motion` 降级为横向滚动；平台名 + 本地内联 SVG 图标写两遍实现无缝衔接，不依赖外部字体或 CDN。
+- 平台跑马灯是横贯全宽的 `.platform-band`（浅灰底 + 上下细线，参考 QClaw clients），`.platform-track` 用 CSS 动画 28s 线性循环、悬停暂停、`prefers-reduced-motion` 降级为横向滚动；平台名 + 真实品牌图标写两遍实现无缝衔接，不依赖外部字体或 CDN。
+- 平台图标必须用真实素材：Claude / Gemini / 通义千问 / DeepSeek 是 Simple Icons 官方 path 内联 SVG（CC0），ChatGPT / Kimi / 元宝是官方 favicon 转出的本地 PNG；来源、许可与商标声明见 `assets/platforms/SOURCES.md`。FontAwesome brands 并不覆盖这些中文平台，别再手绘假 Logo。
+- 手机端（≤900px）导航切成 `<details class="mobile-nav">` 汉堡菜单，纯 CSS 无 JS；改 `.platform-item` 样式时务必限定作用域，文档页遗留同名类会误伤跑马灯。
 - 所有旧版快照放在 `legacy/`（按提交分目录，含最早的 `71afa25` 和首次商务风重做 `888697b`），入口是 `legacy/index.html`；由父仓库 `.gitignore` 的 `website/legacy/` 规则忽略，仅用于本地对照，不要提交。

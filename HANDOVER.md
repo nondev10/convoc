@@ -642,6 +642,14 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **本地服务**：新增 `website\serve.sh`，先切到本站目录再起服务，避免从父目录启动导致 `/docs/index.html` 等子页面 404；隔夜后台进程被清理时重跑即可。
 - **验证**：无头 Chrome 五页全 200、站内链接 0 个 404、文档 5 个锚点全部存在、跑马灯全宽 1440px 且动画生效、无 pageerror；截图 `D:\ThreadLink-Tools\website-verify-shots\`（`home-v2-full.png`、`docs-v2-full.png`、`privacy-v2-full.png` 等，已登记 INSTALL_LOG §4）。
 
+### 5.19 移动端适配与真实品牌图标（2026-12-17）
+
+- **用户质疑**：手绘平台图形不是真 Logo；FA brands 应该有现成图标。核实：FA 7 brands 只有 `openai` / `claude`（FA 6 连这两个也没有），Kimi / 通义千问 / DeepSeek / 元宝均无对应图标；Simple Icons 覆盖 `claude` / `googlegemini` / `qwen` / `deepseek`，`chatgpt` 不存在。
+- **真实图标**：Claude / Gemini / 通义千问 / DeepSeek 用 Simple Icons 官方 path 原样内联到 `<symbol>`（`fill="currentColor"`，CC0）；ChatGPT 取 `openai.com/favicon.ico` 的 48px 六瓣旋涡，Kimi 取 `www.kimi.com/favicon.ico` 的 48px 黑 K，元宝取官网声明的 `favicon_new@32.png`，三张本地 PNG 在 `assets\platforms\`。来源与商标声明见 `assets\platforms\SOURCES.md`。**不要再手绘替代图形**。
+- **CSS 冲突坑**：文档页遗留的 `.platform-item`（卡片边框 + padding）与跑马灯同名，导致首页每个平台被套进小方框；已限定为 `.platform-grid .platform-item`。注意 docs 页现在用 `.page-list` / `.page-table`，`.platform-grid` 已是死代码。
+- **移动端**：五页统一加 `<details class="mobile-nav">` 汉堡菜单（纯 CSS，无 JS，390/320px 实测可展开、5 项可点击跳转）；`@media 900/560` 收紧导航高度、Hero、section、页面内边距，按钮换行，跑马灯 20s/20px，网格降为单列，表格字号与代码行长串降级。390px 与 320px 五页 `scrollWidth - innerWidth = 0`，无横向溢出。
+- **验证**：无头 Chrome 桌面 1440 + 移动 390 + 320 三档；桌面 5 个导航链接可见且移动菜单隐藏，移动反之；7 个图标 `naturalWidth > 0` / `<use>` 渲染框 22px；菜单跳转到 `download.html` 正常；无 pageerror。截图 `desktop-v3-final.png`、`mobile-v3-closed-*.png`。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
