@@ -651,6 +651,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **验证**：无头 Chrome 桌面 1440 + 移动 390 + 320 三档；桌面 5 个导航链接可见且移动菜单隐藏，移动反之；7 个图标 `naturalWidth > 0` / `<use>` 渲染框 22px；菜单跳转到 `download.html` 正常；无 pageerror。截图 `desktop-v3-final.png`、`mobile-v3-closed-*.png`。
 - **用户追加三点的修正（15:02）**：①本地服务 favicon 无效——根因是 Python 3.13 `http.server` 把 `.svg` 返回 `image/svg`；新增 `website\serve.py` 覆盖为 `image/svg+xml`，`serve.sh` 改调它，实测 favicon `naturalWidth=48`。②三张非 brands 的 PNG 由彩色改为单色 `--ink-400`（脚本 `D:\ThreadLink-Tools\tint-platform-icons.py`，亮部转透明），与 4 个 Simple Icons 统一；原图备份 `D:\ThreadLink-Tools\website-icon-backup-20261217\`。③≤560px 首屏隐藏蓝色「下载」，只留浅灰底「快速开始」，下载入口仍在导航菜单与下载区。
 - **复验**：favicon 解码成功、7 个图标同为 `rgb(138,151,165)`、移动按钮仅「快速开始」可见且背景 `rgb(247,248,250)`、390px 无横向溢出、无 pageerror；截图 `desktop-v4-mono.png`、`mobile-v4-home.png`。
+- **深色模式与按钮宽度再修正（15:16）**：用户截图显示浏览器深色下图标固定灰、对比度不足；把 4 个 SVG 的 `color` 从固定 `--ink-400` 改为 `currentColor`，3 个 PNG 从 `<img>` 改为 `<span class="platform-logo">` + CSS mask（alpha 来自 PNG，颜色 `currentColor`），并加 `@media (prefers-color-scheme: dark)` 显式配色。实测浅色图标 `rgb(91,107,124)`/透明度 .78、深色 `rgb(196,205,214)`/透明度 1；模拟强制深色背景也能跟随文字变亮。另一个问题：上一轮 `.hero-actions .btn { flex: 1 1 auto }` 把手机唯一按钮拉到 358px 满宽，违背「别碍眼」本意；改 `flex: 0 0 auto` 后按钮自然宽 98px。截图 `desktop-v5-light.png`、`desktop-v5-dark.png`、`desktop-v5-simulated-forced-dark.png`、`mobile-v5-home.png`。
 
 ---
 

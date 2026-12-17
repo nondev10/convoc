@@ -218,15 +218,34 @@ body {
 .platform-item svg {
   width: 22px;
   height: 22px;
-  color: var(--ink-400);
+  color: currentColor;
+  opacity: .78;
   flex: none;
 }
 
-.platform-item img {
+/* 三张 PNG 走 CSS mask：颜色跟随 currentColor，浅色/深色模式自动适配 */
+.platform-logo {
+  display: inline-block;
   width: 22px;
   height: 22px;
-  object-fit: contain;
   flex: none;
+  background-color: currentColor;
+  opacity: .78;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.logo-chatgpt { -webkit-mask-image: url('assets/platforms/chatgpt.png'); mask-image: url('assets/platforms/chatgpt.png'); }
+.logo-kimi    { -webkit-mask-image: url('assets/platforms/kimi.png');    mask-image: url('assets/platforms/kimi.png'); }
+.logo-yuanbao { -webkit-mask-image: url('assets/platforms/yuanbao.png'); mask-image: url('assets/platforms/yuanbao.png'); }
+
+@media (prefers-color-scheme: dark) {
+  .platform-band { background: #151B23; border-color: #2A3542; }
+  .platform-item { color: #C4CDD6; }
+  .platform-item svg, .platform-logo { opacity: 1; }
 }
 
 @keyframes platform-scroll {
@@ -624,12 +643,12 @@ body {
   .hero { padding-top: 36px; }
   .hero h1 { font-size: 28px; }
   .lede { font-size: 13.5px; }
-  .hero-actions .btn { flex: 1 1 auto; text-align: center; }
+  .hero-actions .btn { flex: 0 0 auto; text-align: center; }
   .hero-actions .hero-download { display: none; }
   .hero-actions .hero-guide {
     background: var(--paper-2);
     border-color: var(--ink-200);
-    padding: 10px 22px;
+    padding: 9px 20px;
   }
   .platform-band { padding: 12px 0; }
   .platform-track { gap: 32px; animation-duration: 20s; }
