@@ -170,6 +170,9 @@
 | 官网按钮纠偏验证脚本（12-17 夜）| `D:\ThreadLink-Tools\website-verify-v9.cjs` + `website-verify-shots-v9\` | ~6 KB | 9 项断言：无首页高亮、ghost 无伪阴影且 hover 变色、超链接无下划线、三类实体按钮 hover 背景变色；含 1440/390 截图 | 保留（可复用）|
 | 官网按钮恢复前备份（12-17 夜）| `D:\ThreadLink-Tools\website-backup-20261217-restore\`（`index.html` + `style.css`）| ~40 KB | e4ea03f 恢复浅灰按钮前的快照 | 保留，可忽略 |
 | 多宽度/图标验证脚本与截图（12-17 夜）| `D:\ThreadLink-Tools\quickstart-shot.cjs`、`logo-shot.cjs` + `website-verify-shots-v10\` | ~8 KB | 截 390/560/800/1440 四档快速开始按钮；http/file 两协议跑马灯图标对照；定位「只截移动端漏掉桌面」的验证盲区 | 保留（可复用）|
+| PNG→SVG 图标描边脚本（12-17 深夜）| `D:\ThreadLink-Tools\png-mask-to-svg.py` | ~2 KB | cv2 追 PNG alpha 轮廓成 SVG path（`fill-rule="evenodd"` 保镂空），把官方 favicon PNG 转内联 SVG，绕开浏览器不渲染 CSS mask 的问题；需 Python310 + cv2/numpy | 保留（可复用）|
+| 图标去 mask + 按钮去框验证（12-17 深夜）| `D:\ThreadLink-Tools\website-verify-v11.cjs` + `website-verify-shots-v11\` | ~8 KB | 24 项断言：http/file 两协议 × 1440/390，七图标均为内联 SVG 有尺寸、不依赖 CSS mask、快速开始两端同色无框、隐私条款无框、无 pageerror | 保留（可复用）|
+| 图标/按钮改前备份（12-17 深夜）| `D:\ThreadLink-Tools\website-backup-20261217-icons-unify\`（`index.html` + `style.css`）| ~40 KB | 去 mask、去框前的快照 | 保留，可忽略 |
 | 官网颜色退回验证截图（12-17 夜）| `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）| ~600 KB | 叉号闭合成 X、684px 标题居中、1,856 统计条、深色按钮未浅蓝化目检 | ✅ 可删 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；

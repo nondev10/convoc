@@ -710,6 +710,16 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **Kimi/元宝图标**：文件（`assets/platforms/kimi.png`/`yuanbao.png`）、CSS mask 引用均在；http 与 file:// 两种协议实测 mask 正常加载、截图可见，最近提交停在 3da1ca6 未被改动。用户面板若看不到，怀疑是预览器不渲染 CSS `mask-image`——待用户确认是哪种预览下消失。
 - **备份/验证**：`D:\ThreadLink-Tools\website-backup-20261217-restore\`（改前快照）；`website-verify-shots-v10\`（多宽度 hero + 跑马灯 http/file 对照）。脚本 `quickstart-shot.cjs` / `logo-shot.cjs`。
 
+### 5.25 图标去 CSS mask + 按钮去框统一（2026-12-17 深夜，推翻 5.24 两条结论）
+
+用户连发「读 diff」「不要边框」「不同端色号不一样」「最开始两边都好、现在浏览器坏」。逐条读 diff 后确认 5.24 两条结论是错的：
+
+- **图标根因**：不是「预览器不渲染 mask」的猜测，而是 `3da1ca6` 把 ChatGPT/Kimi/元宝 从 `<img>`（0339933 引入的真实 favicon PNG，两边都显示）改成了 CSS `mask-image`；用户浏览器不渲染 mask ⇒ 三个图标消失。**修法**：用 `D:\ThreadLink-Tools\png-mask-to-svg.py`（cv2 追 alpha 轮廓，`fill-rule="evenodd"` 保镂空）把三张 PNG 描成 SVG path，塞进 `index.html` sprite；七个图标现在全是内联 SVG + `currentColor`，彻底不用 CSS mask。保留 `.platform-band` 的两端淡出渐变 mask（设计需要，与图标无关）。`SOURCES.md` 同步为七个 symbol 来源。
+- **按钮边框**：用户「少框」准则（§7.3）覆盖次级按钮——`e4ea03f` 加回 `.btn.ghost` 的 `--ink-200` 边框是违背准则的自作主张，已撤销为 `border: 1px solid transparent`（保留占位、不可见）；hover 只文字变深，无底边伪阴影。下载栏按钮本来无框，保持。
+- **快速开始两端同色**：`e4ea03f` 时桌面透明底 / 移动端 `--paper-2` 浅灰底，用户质问「不同端色号不一样」。现把浅灰底提为全局 `.hero-guide` 规则（桌面/移动一致 `rgb(247,248,250)`），移动端断点只留 `padding 9px 20px`。
+- **验证**：`D:\ThreadLink-Tools\website-verify-v11.cjs` **24/24 PASS**——http 与 `file://` 两协议 × 1440/390 两断点，含七图标均为内联 SVG 有尺寸、图标不依赖 mask、快速开始两端同色同框、隐私条款无框、无 pageerror。截图 `website-verify-shots-v11\`。改前备份 `website-backup-20261217-icons-unify\`。
+- **教训**：用户说「读 diff」就老老实实逐笔读，别凭截图猜预览器兼容性；`e4ea03f` 恢复边框与「少框」准则冲突——改按钮前先读 §7.3 的准则，别只看最近一笔 diff。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
@@ -786,12 +796,12 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - 深色覆盖要写在样式表**末尾**，否则被后面基础规则盖回（本项目曾致隐私段白底白字）。
 
 **⑥ 深浅模式一致**
-- 图标颜色跟随 `currentColor`：SVG 用 `fill="currentColor"`，PNG 用 CSS mask + `background-color: currentColor`，绝不写死固定灰。
+- 图标颜色跟随 `currentColor`：一律内联 SVG `fill="currentColor"`，绝不写死固定灰。**别用 CSS `mask-image` 给 PNG 上色**——部分浏览器/预览器不渲染 mask，图标会整个消失（2026-12-17 踩过；官方 favicon 只有 PNG 时用脚本描 alpha 轮廓成 SVG path，见 §5.25）。
 - 深色只反相中性色（`--ink-*`/`--paper-*`），**强调色全模式保持同一值**。不要在深色下把主按钮改成浅底深字——用户会把这种未经要求的配色改动当成乱改（本轮已全部退回）。
 - 高对比度/强制颜色下浏览器可能把 `<a>` 染成系统蓝；**先确认用户说的到底是不是颜色问题**再用 `forced-color-adjust`，别看到截图就猜是颜色（本轮误判过一次，已撤销）。
 
 **⑦ 移动端克制**
-- **次级按钮的边框与底色不要自作主张去掉**：浅灰边框 + 浅灰底是用户认可的原始设计（888697b / 5a325b4），「去框化」时不该把按钮框也去了。改响应式按钮必须**截所有断点**（390/560/800/1440）——只截移动端就宣称恢复，会被桌面宽度打脸。
+- **次级按钮按「少框」准则：无可见边框**（`border: 1px solid transparent` 占位即可），hover 只文字变深，不要底边伪阴影。首屏「快速开始」是浅灰底（`--paper-2`），**桌面/移动同一色号**，不随断点变。注意：5.24 曾误判「浅灰边框是用户认可的原始设计」并加回边框，§5.25 已推翻；改响应式按钮必须**截所有断点**（390/560/800/1440），只截移动端就下结论会被桌面打脸。
 - 别自作主张给当前页导航加 highlight（如首页加 `active`）——用户没要求就是多余改动；「退回」某轮改动时先查清是哪一轮的哪些项。截图里的蓝色高亮可能是**用户选中文字**造成的，先确认再当成 bug 改颜色。
 - ≤900px 收起桌面导航；**hero 大标题在「示意图被挤出、变单栏」的那一档（≤900px）就居中**，不必等到 560px；其他页面/区块标题只在 ≤560px 居中。正文、条款、编号列表、资产行保持左对齐——全站一律居中读起来很诡异。
 - 首屏只留一个「快速开始」，背景非蓝、自然宽（`flex: 0 0 auto`），绝不能拉满整行。
