@@ -197,15 +197,13 @@ body {
 }
 .btn.primary:hover { background: var(--accent-700); }
 
-/* 无边框次级按钮：不画框，仅靠文字变色表达可点；
-   背景色 hover 是实体按钮的效果，这里不用，也不要只有底边的伪阴影 */
+/* 次级按钮：浅灰边框，hover 边框加深 + 文字变深（恢复 888697b 原始设计，
+   3299b35 的「去框 + 底边伪阴影」是未经要求的改动，已撤销） */
 .btn.ghost {
   color: var(--ink-700);
-  border: 1px solid transparent;
-  padding-left: 12px;
-  padding-right: 12px;
+  border: 1px solid var(--ink-200);
 }
-.btn.ghost:hover { color: var(--accent-700); }
+.btn.ghost:hover { border-color: var(--ink-400); color: var(--ink-900); }
 
 /* ============ 平台跑马灯：横贯全宽（参考 QClaw clients） ============ */
 .platform-band {
@@ -743,11 +741,10 @@ body {
   .hero-actions .btn { flex: 0 0 auto; text-align: center; }
   .hero-actions .hero-download { display: none; }
   .hero-actions .hero-guide {
-    background: var(--ink-100);
+    background: var(--paper-2);
     border-color: var(--ink-200);
-    padding: 10px 22px;
+    padding: 9px 20px;
   }
-  .hero-actions .hero-guide:hover { background: var(--ink-200); }
 
   /* 只居中页面/区块标题与首屏按钮；正文、条款、列表、资产行保持左对齐，
      全站一律居中会让长段落和编号列表读起来很诡异。 */
