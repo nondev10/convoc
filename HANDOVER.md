@@ -728,6 +728,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **重复选择器**：`grep` 列出的一堆「重复」大多在 `@media` 断点里做覆盖，属正常，不是冗余；未动。
 - **目录结构（核实后认为合理，未改）**：13 个源文件，`index.html` + `docs/index.html` + 三个独立页在根，`style.css` 在根、`assets/` 放 `site.js` + `logo.svg`/`favicon.svg` + `platforms/` + `SOURCES.md`，`legacy/` 归档、`serve.py`/`serve.sh`/`README.md`。**没有**乱命名、散落文件、随手建的临时目录。CSS 在根而 JS 在 assets 是风格差异不是错误，为避免大范围改相对路径引入坏链，这轮不动；若用户要统一到 `assets/styles` / `assets/scripts` 再整批迁移。
 - **内容填实**：首页 Hero 示意图原本是一堆纯色块 `<rect>`，与 §7.3「真实素材优先」冲突。把色块换成可读文字——会话列表（React 渲染性能排查 / SQL 索引怎么选 / 周末旅行计划 / 论文摘要润色）、导入卡（252 会话 · 1856 消息 · 0.6 秒）、检索卡（正文命中 12 处 + 三条示例），保留用户认可的 1,856「已存档消息」统计条。首页「源码」段补上三目录分工与技术栈。其余四页文案本已具体（含实测数据、快捷键、边界、FAQ），未强行灌水。TEN 友链仍待用户提供 URL，未编造。
+  - **用户随后要求退回（同日）**：「示意图给我退了，那个简明就好」——已按 9f2f5b5 原文逐字节退回纯色块版（保留 1,856 统计条）。**其他三处填实（sprite 内联 style 改 `.icon-sprite` class、首页源码段两处文案、5 个死 CSS 类清理）用户未要求退，保持不动**。教训：示意图这类纯装饰 mock 不必塞实测文字，用户偏好简明的色块轮廓。
 - **验证**：`website-verify-v11.cjs` 扩到 **32/32 PASS**（新增 sprite 隐藏、示意图含真实文字断言）；`css-audit.py` 零孤立。截图 `website-verify-shots-v11\`；改前备份 `website-backup-20261217-audit-fill\`。
 
 ---
