@@ -695,6 +695,21 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **验证**：`D:\ThreadLink-Tools\website-verify-v9.cjs` 9/9 PASS（1440 桌面 + 390 移动：无首页高亮、ghost 无伪阴影且 hover 变色、超链接无下划线、primary/下载图标/浅灰按钮三类实体按钮 hover 变色）；截图 `website-verify-shots-v9\`。
 - **改前备份**：`D:\ThreadLink-Tools\website-backup-20261217-btn-v2\`。
 
+### 5.24 快速开始按钮溯源恢复：逐行核对提交（2026-12-17 夜）
+
+- **用户连问 5 条**：会不会截图 / 会不会看提交记录 / 是否说过「移动端只留浅灰快速开始」/ Kimi 元宝图标没了 / 逐行解释每笔提交。
+- **截图教训（重要）**：v9 只截了 390px，显示浅灰，就宣称「已恢复」；但用户面板看的是**桌面宽度**，那里从 a165ba1 起就是透明底无边框。v10 补截 390/560/800/1440 才定位到真相。**以后改响应式按钮必须截所有断点，不能只截移动端就下结论。**
+- **按钮样式逐笔溯源**（每行都有 git 证据）：
+  - `5a325b4`（用户「手机端只留浅灰快速开始」那轮）：加 `.hero-guide` class；移动端 `background: --paper-2` + `border-color: --ink-200` + `padding 10px 22px`；隐藏蓝色下载按钮。**这轮是对的。**
+  - `3da1ca6`：`flex: 1 1 auto → 0 0 auto`（按钮不再拉满）；padding `10px 22px → 9px 20px`。**对的。**
+  - `3299b35`（**错误源**）：「去框化」大扫除把桌面 `.btn.ghost` 的 `border: 1px solid --ink-200` 改成 `transparent` + 加 `box-shadow: inset 0 -1px 0 currentColor`；移动端浅灰 `--paper-2` 改成 `accent-050` 淡蓝底。**两刀都是自作主张，用户没要求。**
+  - `8ba3627`（**第二错误源**）：把用户截图中「选中文字的蓝色高亮」误判为 forced-colors 蓝字 bug，加 `forced-color-adjust: none` 两处；并自作主张给首页导航加 `class="active"` 高亮。
+  - `026e843`：退回的是 color-scheme / forced-color / 深色按钮文字——**退错对象**，没退按钮框和高亮。
+  - `a165ba1`：删首页 active、去底边伪阴影、超链接去下划线；但移动端淡蓝底改成了 `--ink-100`（**又一个错 token**，用户要的是 `--paper-2`），桌面 ghost 仍是无框。
+  - `e4ea03f`（本轮）：桌面 `.btn.ghost` 恢复 `border: 1px solid --ink-200` + hover 边框/文字变化；移动端恢复 `--paper-2` 底 + `--ink-200` 边框 + `padding 9px 20px`，删自加的 hover 背景。实测 390/560 背景 `rgb(247,248,250)` 边框 `rgb(216,221,227)`；800/1440 透明底 + 浅灰边框。
+- **Kimi/元宝图标**：文件（`assets/platforms/kimi.png`/`yuanbao.png`）、CSS mask 引用均在；http 与 file:// 两种协议实测 mask 正常加载、截图可见，最近提交停在 3da1ca6 未被改动。用户面板若看不到，怀疑是预览器不渲染 CSS `mask-image`——待用户确认是哪种预览下消失。
+- **备份/验证**：`D:\ThreadLink-Tools\website-backup-20261217-restore\`（改前快照）；`website-verify-shots-v10\`（多宽度 hero + 跑马灯 http/file 对照）。脚本 `quickstart-shot.cjs` / `logo-shot.cjs`。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
@@ -776,8 +791,8 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - 高对比度/强制颜色下浏览器可能把 `<a>` 染成系统蓝；**先确认用户说的到底是不是颜色问题**再用 `forced-color-adjust`，别看到截图就猜是颜色（本轮误判过一次，已撤销）。
 
 **⑦ 移动端克制**
-- **实体按钮与无边框按钮的 hover 分工**：有自身背景/边框的按钮（主按钮、图标按钮、浅灰按钮）统一用**背景色变化**表达 hover，比 1px 底边伪阴影更「实」；无边框 ghost 按钮只做文字色变化，不要底边伪阴影，也不要给它加背景 hover。超链接下划线与按钮底线效果不要同时出现。
-- 别自作主张给当前页导航加 highlight（如首页加 `active`）——用户没要求就是多余改动；「退回」某轮改动时先查清是哪一轮的哪些项。
+- **次级按钮的边框与底色不要自作主张去掉**：浅灰边框 + 浅灰底是用户认可的原始设计（888697b / 5a325b4），「去框化」时不该把按钮框也去了。改响应式按钮必须**截所有断点**（390/560/800/1440）——只截移动端就宣称恢复，会被桌面宽度打脸。
+- 别自作主张给当前页导航加 highlight（如首页加 `active`）——用户没要求就是多余改动；「退回」某轮改动时先查清是哪一轮的哪些项。截图里的蓝色高亮可能是**用户选中文字**造成的，先确认再当成 bug 改颜色。
 - ≤900px 收起桌面导航；**hero 大标题在「示意图被挤出、变单栏」的那一档（≤900px）就居中**，不必等到 560px；其他页面/区块标题只在 ≤560px 居中。正文、条款、编号列表、资产行保持左对齐——全站一律居中读起来很诡异。
 - 首屏只留一个「快速开始」，背景非蓝、自然宽（`flex: 0 0 auto`），绝不能拉满整行。
 - 汉堡按钮无边框无底色，点击向下展开横贯屏宽的菜单，带过渡。
