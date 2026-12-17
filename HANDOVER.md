@@ -720,6 +720,16 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **验证**：`D:\ThreadLink-Tools\website-verify-v11.cjs` **24/24 PASS**——http 与 `file://` 两协议 × 1440/390 两断点，含七图标均为内联 SVG 有尺寸、图标不依赖 mask、快速开始两端同色同框、隐私条款无框、无 pageerror。截图 `website-verify-shots-v11\`。改前备份 `website-backup-20261217-icons-unify\`。
 - **教训**：用户说「读 diff」就老老实实逐笔读，别凭截图猜预览器兼容性；`e4ea03f` 恢复边框与「少框」准则冲突——改按钮前先读 §7.3 的准则，别只看最近一笔 diff。
 
+### 5.26 冗余 CSS 自查 + 目录结构核实 + 内容填实（2026-12-17 深夜）
+
+用户问「有没有冗余 CSS」「目录结构对不对」「填实官网」。逐项取证，不猜：
+
+- **冗余 CSS（确实有，已清）**：用 `D:\ThreadLink-Tools\css-audit.py`（标准库，比对 CSS 定义的 class 与 HTML/JS 使用的 class）查到 5 个孤立规则——`.platform-grid`、`.page-list`、`.page-list .no`、`.file-line`、`.platform-item img`。前四个是早期页面重构删了 HTML 但 CSS 没清；`img` 是图标改内联 SVG 后残留。另有一处内联 `style=`（SVG sprite 容器）改为 `.icon-sprite` class。清理后 **58 类定义 = 58 类使用，零孤立、零内联 style**。
+- **重复选择器**：`grep` 列出的一堆「重复」大多在 `@media` 断点里做覆盖，属正常，不是冗余；未动。
+- **目录结构（核实后认为合理，未改）**：13 个源文件，`index.html` + `docs/index.html` + 三个独立页在根，`style.css` 在根、`assets/` 放 `site.js` + `logo.svg`/`favicon.svg` + `platforms/` + `SOURCES.md`，`legacy/` 归档、`serve.py`/`serve.sh`/`README.md`。**没有**乱命名、散落文件、随手建的临时目录。CSS 在根而 JS 在 assets 是风格差异不是错误，为避免大范围改相对路径引入坏链，这轮不动；若用户要统一到 `assets/styles` / `assets/scripts` 再整批迁移。
+- **内容填实**：首页 Hero 示意图原本是一堆纯色块 `<rect>`，与 §7.3「真实素材优先」冲突。把色块换成可读文字——会话列表（React 渲染性能排查 / SQL 索引怎么选 / 周末旅行计划 / 论文摘要润色）、导入卡（252 会话 · 1856 消息 · 0.6 秒）、检索卡（正文命中 12 处 + 三条示例），保留用户认可的 1,856「已存档消息」统计条。首页「源码」段补上三目录分工与技术栈。其余四页文案本已具体（含实测数据、快捷键、边界、FAQ），未强行灌水。TEN 友链仍待用户提供 URL，未编造。
+- **验证**：`website-verify-v11.cjs` 扩到 **32/32 PASS**（新增 sprite 隐藏、示意图含真实文字断言）；`css-audit.py` 零孤立。截图 `website-verify-shots-v11\`；改前备份 `website-backup-20261217-audit-fill\`。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
@@ -809,6 +819,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **汉堡转 X 的位移按几何算**：三线间距 `gap` + 线高，上下线各移「相邻线中心距 × (n-1)/2」（5px 间距 + 1.5px 线高 ⇒ 6.5px）。填一半会变成 `>` 形，看着像叉号被盖住；这不是颜色问题也不是 z-index 遮挡。
 - 跑马灯用每项 `margin-right` 而非 flex `gap`，且**一组宽度必须 ≥ 视口**（按视口逐项克隆补齐），否则滚到后半程右侧露白。
 - 390/320px 必须实测 `scrollWidth - innerWidth = 0`。
+- **定期跑 CSS class 审计**（`D:\ThreadLink-Tools\css-audit.py`）：页面重构删了 HTML 常忘删对应 CSS，孤立的 `.xx` 会越积越多。目标是「CSS 定义类数 = HTML/JS 使用类数」，内联 `style=` 也该归到样式表（唯一的例外是刻意内联的 SVG 动画点）。@media 里的同名选择器是正常覆盖，不算冗余。
 
 **⑧ 页面性质要对**
 - 隐私页是面向公众的法律免责协议：编号条款、定义、收集范围、存储、第三方、用户控制、风险、免责、责任限制、未成年人、变更与联系，不写口语化说明。

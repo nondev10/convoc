@@ -173,6 +173,8 @@
 | PNG→SVG 图标描边脚本（12-17 深夜）| `D:\ThreadLink-Tools\png-mask-to-svg.py` | ~2 KB | cv2 追 PNG alpha 轮廓成 SVG path（`fill-rule="evenodd"` 保镂空），把官方 favicon PNG 转内联 SVG，绕开浏览器不渲染 CSS mask 的问题；需 Python310 + cv2/numpy | 保留（可复用）|
 | 图标去 mask + 按钮去框验证（12-17 深夜）| `D:\ThreadLink-Tools\website-verify-v11.cjs` + `website-verify-shots-v11\` | ~8 KB | 24 项断言：http/file 两协议 × 1440/390，七图标均为内联 SVG 有尺寸、不依赖 CSS mask、快速开始两端同色无框、隐私条款无框、无 pageerror | 保留（可复用）|
 | 图标/按钮改前备份（12-17 深夜）| `D:\ThreadLink-Tools\website-backup-20261217-icons-unify\`（`index.html` + `style.css`）| ~40 KB | 去 mask、去框前的快照 | 保留，可忽略 |
+| CSS class 审计脚本（12-17 深夜）| `D:\ThreadLink-Tools\css-audit.py` | ~2 KB | 标准库比对 CSS 定义类与 HTML/JS 使用类，找孤立规则与内联 style；本次清掉 5 个孤立类，达到 58=58 | 保留（可复用）|
+| 冗余清理/内容填实备份（12-17 深夜）| `D:\ThreadLink-Tools\website-backup-20261217-audit-fill\`（`index.html` + `style.css`）| ~40 KB | 清 CSS、填示意图文字前的快照 | 保留，可忽略 |
 | 官网颜色退回验证截图（12-17 夜）| `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）| ~600 KB | 叉号闭合成 X、684px 标题居中、1,856 统计条、深色按钮未浅蓝化目检 | ✅ 可删 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
