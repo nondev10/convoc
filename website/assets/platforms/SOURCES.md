@@ -16,4 +16,5 @@
 
 - Simple Icons 的四个 SVG 把 `<path d>` 原样内联在 `index.html` 的 SVG sprite 里，`fill="currentColor"` 统一成石墨色，离线可用、无 CDN 请求。
 - Font Awesome 7 的 brands 里只有 `openai`、`claude`（FA 6 连这两个也没有），Kimi、通义千问、DeepSeek、元宝都没有对应图标，因此改用 Simple Icons 或平台官方 favicon。
-- 三个 PNG 是官方 favicon 原文件（Kimi 的 ICO 用标准库解出 48×48 BMP 后转 PNG），只用于标明「支持哪些平台」，商标归各自权利人。
+- 三个 PNG 源自官方 favicon（Kimi 的 ICO 用标准库解出 48×48 BMP 后转 PNG），已用 `D:\ThreadLink-Tools\tint-platform-icons.py` 单色化为 `--ink-400`（#8A97A5）：亮部转透明、暗部与彩色主体转灰，与 Simple Icons 的 `currentColor` 统一。原彩色图备份在 `D:\ThreadLink-Tools\website-icon-backup-20261217\`。
+- 这些图标只用于标明「支持哪些平台」，商标归各自权利人。

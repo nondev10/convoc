@@ -625,6 +625,12 @@ body {
   .hero h1 { font-size: 28px; }
   .lede { font-size: 13.5px; }
   .hero-actions .btn { flex: 1 1 auto; text-align: center; }
+  .hero-actions .hero-download { display: none; }
+  .hero-actions .hero-guide {
+    background: var(--paper-2);
+    border-color: var(--ink-200);
+    padding: 10px 22px;
+  }
   .platform-band { padding: 12px 0; }
   .platform-track { gap: 32px; animation-duration: 20s; }
   .platform-item { font-size: 13px; gap: 8px; }

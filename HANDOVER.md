@@ -649,6 +649,8 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **CSS 冲突坑**：文档页遗留的 `.platform-item`（卡片边框 + padding）与跑马灯同名，导致首页每个平台被套进小方框；已限定为 `.platform-grid .platform-item`。注意 docs 页现在用 `.page-list` / `.page-table`，`.platform-grid` 已是死代码。
 - **移动端**：五页统一加 `<details class="mobile-nav">` 汉堡菜单（纯 CSS，无 JS，390/320px 实测可展开、5 项可点击跳转）；`@media 900/560` 收紧导航高度、Hero、section、页面内边距，按钮换行，跑马灯 20s/20px，网格降为单列，表格字号与代码行长串降级。390px 与 320px 五页 `scrollWidth - innerWidth = 0`，无横向溢出。
 - **验证**：无头 Chrome 桌面 1440 + 移动 390 + 320 三档；桌面 5 个导航链接可见且移动菜单隐藏，移动反之；7 个图标 `naturalWidth > 0` / `<use>` 渲染框 22px；菜单跳转到 `download.html` 正常；无 pageerror。截图 `desktop-v3-final.png`、`mobile-v3-closed-*.png`。
+- **用户追加三点的修正（15:02）**：①本地服务 favicon 无效——根因是 Python 3.13 `http.server` 把 `.svg` 返回 `image/svg`；新增 `website\serve.py` 覆盖为 `image/svg+xml`，`serve.sh` 改调它，实测 favicon `naturalWidth=48`。②三张非 brands 的 PNG 由彩色改为单色 `--ink-400`（脚本 `D:\ThreadLink-Tools\tint-platform-icons.py`，亮部转透明），与 4 个 Simple Icons 统一；原图备份 `D:\ThreadLink-Tools\website-icon-backup-20261217\`。③≤560px 首屏隐藏蓝色「下载」，只留浅灰底「快速开始」，下载入口仍在导航菜单与下载区。
+- **复验**：favicon 解码成功、7 个图标同为 `rgb(138,151,165)`、移动按钮仅「快速开始」可见且背景 `rgb(247,248,250)`、390px 无横向溢出、无 pageerror；截图 `desktop-v4-mono.png`、`mobile-v4-home.png`。
 
 ---
 
