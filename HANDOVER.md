@@ -683,6 +683,18 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **验证**：`D:\ThreadLink-Tools\website-verify-v8.cjs` 共 9 项全过（主按钮浅/深色配色、导航无 forced-color 覆盖、1,856 文案、684px 标题居中+单栏、叉号两线旋转 45°/中线隐藏/在按钮内、深色按钮不浅蓝化）。截图 `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）。
 - **改前备份**：`D:\ThreadLink-Tools\website-backup-20261217-color-revert\`（`index.html` + `style.css`）。
 
+### 5.23 按钮样式纠偏：浅灰按钮、hover 分工、首页不高亮（2026-12-17 夜）
+
+- **背景**：用户追问「你都退回了些什么啊？我说的是你误解的那一轮的相关修改」——上一轮（§5.22）退的 4 处（color-scheme、两处 forced-color-adjust、深色 accent、深色按钮文字）方向错了；用户真正要退的是 8ba3627 那轮**自作主张**加的按钮样式与首页高亮。教训：**用户说「退回」时先问清/查清退哪一轮的哪些改动**，别按自己的理解挑一批退掉就说已退。
+- **首页高亮**：8ba3627 给 `index.html` 桌面+移动导航的「首页」加了 `class="active"`（加粗+变色），用户没要求过 highlight 首页 → 两处 active 均去掉。其他子页面（download/privacy/projects/docs）的当前页 active 是早期就有的，保留。
+- **浅灰按钮**：移动端首屏「快速开始」在 3299b35 被改成 `background: var(--accent-050)` + 透明边框；用户要求「浅灰按钮给我变回去（背景色）」→ 改回 `background: var(--ink-100)` + `border-color: var(--ink-200)`，hover 加深到 `--ink-200`。桌面 ghost 仍是无边框文字按钮。
+- **hover 分工**（用户明确「要用就用到全部的实体按钮上，不包括无边框按钮」）：
+  - 实体按钮（有自身背景/边框）：`.btn.primary` hover 背景 `--accent-600 → --accent-700`；`.asset-btn` hover 背景 `--accent-050 → --accent-100`；移动端浅灰 `.hero-guide` hover `--ink-100 → --ink-200`。统一为**背景色变化**，比 1px 伪阴影更「实」。
+  - 无边框按钮 `.btn.ghost`：去掉 3299b35 加的 `box-shadow: inset 0 -1px 0 currentColor`（用户嫌「只有底边有伪阴影、动态太弱」），只做文字色 `--ink-700 → --accent-700`。
+- **超链接下划线**：`.page-note a:hover`、`.link-list a:hover` 的 `text-decoration: underline` 去掉（用户嫌「超链接的底线还留着，难绷」），改文字色 `--accent-600 → --accent-700`。
+- **验证**：`D:\ThreadLink-Tools\website-verify-v9.cjs` 9/9 PASS（1440 桌面 + 390 移动：无首页高亮、ghost 无伪阴影且 hover 变色、超链接无下划线、primary/下载图标/浅灰按钮三类实体按钮 hover 变色）；截图 `website-verify-shots-v9\`。
+- **改前备份**：`D:\ThreadLink-Tools\website-backup-20261217-btn-v2\`。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）
@@ -764,6 +776,8 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - 高对比度/强制颜色下浏览器可能把 `<a>` 染成系统蓝；**先确认用户说的到底是不是颜色问题**再用 `forced-color-adjust`，别看到截图就猜是颜色（本轮误判过一次，已撤销）。
 
 **⑦ 移动端克制**
+- **实体按钮与无边框按钮的 hover 分工**：有自身背景/边框的按钮（主按钮、图标按钮、浅灰按钮）统一用**背景色变化**表达 hover，比 1px 底边伪阴影更「实」；无边框 ghost 按钮只做文字色变化，不要底边伪阴影，也不要给它加背景 hover。超链接下划线与按钮底线效果不要同时出现。
+- 别自作主张给当前页导航加 highlight（如首页加 `active`）——用户没要求就是多余改动；「退回」某轮改动时先查清是哪一轮的哪些项。
 - ≤900px 收起桌面导航；**hero 大标题在「示意图被挤出、变单栏」的那一档（≤900px）就居中**，不必等到 560px；其他页面/区块标题只在 ≤560px 居中。正文、条款、编号列表、资产行保持左对齐——全站一律居中读起来很诡异。
 - 首屏只留一个「快速开始」，背景非蓝、自然宽（`flex: 0 0 auto`），绝不能拉满整行。
 - 汉堡按钮无边框无底色，点击向下展开横贯屏宽的菜单，带过渡。
