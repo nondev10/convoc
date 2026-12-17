@@ -736,7 +736,8 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **安全审查（只取证未改）**：外链仅 GitHub，11 处 `target=_blank` 全带 `rel=noopener`；无 CDN/统计/追踪、无内联 script/on*事件/`javascript:`、无邮箱/手机/密钥/真实对话泄露；无 form/input；`serve.py` 只绑 127.0.0.1，路径穿越 `/../`、`%2e%2e`、`..%2f` 实测全 404。**质量审查**：`D:\ThreadLink-Tools\html-audit.py`（标准库 HTMLParser）五页零未闭合/零孤立闭合/零重复 id。结论：安全面干净，无需修。
 - **隐私政策改写（用户明确要求）**：用户贴星辰超级智能体 V1.6.0 作对照，明确「改成公关、法律、文书、政策语气，尽可能严谨；不讲究文学美学，空、丑、长点没关系——这是保命的」。**这是 §7.3「反 AI 味/反经典模板」的例外场景**：法律文书以严谨为先，套话、长句、编号分款是特征不是缺陷。把 privacy 正文从口语 13 条重写为 13 条法律文书体：加《个保法》《网安法》依据、术语定义、分款（一）（二）、生效条款、条款独立性条款；发布主体简化为 `nondev10`。**改写时用 Write 覆盖曾顺手改了导航（删指南项、去 active、改 aria-label）并给 privacy 加了 site.js——发现后按备份逐字节恢复 nav/footer，只保留用户要的三处改动**。教训：整文件 Write 时，非目标区块（导航/footer）必须从备份原样复制，别顺手"优化"。
 - **五页 meta description**：docs/download/privacy/projects 四页原本缺 `<meta name="description">`，按用户要求补齐（首页已有）；纯 SEO，零视觉影响。
-- **验证**：`html-audit.py` 五页合法；`page-integrity.cjs` 五页 × 1440/390 全 200、零坏链/溢出/错误；截图 `privacy-legal-1440.png`/`privacy-legal-390.png`。改前备份 `website-backup-20261218-legal\`（6 文件，docs 首页单独命名避免重名冲突）。
+- **验证**：`html-audit.py` 五页合法；`page-integrity.cjs` 五页 × 1440/390 全 200、零坏链/溢出/错误；截图 `privacy-legal-1440/390.png`。改前备份 `website-backup-20261218-legal\`（6 文件，docs 首页单独命名避免重名冲突）。
+- **§5.27 后续修正（同日凌晨）**：用户截图反馈「太丑了，像故意扔了 CSS，不是一个画风」。根因：Write 覆盖 privacy 时把原来 **13 个 `<section class="page-section terms">`** 合并成一个 `<section class="legal">`，而 CSS 定义的是 `.page-section h2`（底部分隔线）与 `.terms p`（13.5px 雾灰、行高 1.85），选择器全部失配 → 裸 HTML 画风。修法：只改 section 标签，恢复 13 段式且每段带 `page-section terms`，正文法律文书文字一字未动（diff 除 section 标签外为空）。验证 13 段、`h2` 底边 1px、`p` 色 `rgb(91,107,124)`、五页 × 1440/390 全 PASS；截图 `privacy-fixed-1440/390.png`，改前备份 `website-backup-20261218-privacy-structure\`。**教训（写进 §7.3）：整文件 Write 覆盖时除了非目标区块（nav/footer），正文的 section/class 等结构标记也必须照抄备份，否则 CSS 选择器静默失配、页面变裸。**
 
 ---
 
@@ -831,7 +832,7 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 **⑧ 页面性质要对**
 - 隐私页是面向公众的法律免责协议：编号条款、定义、收集范围、存储、第三方、用户控制、风险、免责、责任限制、未成年人、变更与联系，不写口语化说明。**法律/合规文书是「反 AI 味」准则的例外**：用户明确说「这是保命的，不讲究文学和美学，空、丑、长点没关系」——套话、长句、分款编号在这里是严谨的特征，不是缺陷；别拿官网首页那套「高级、克制、短句」去套隐私页。
-- **整文件 Write 覆盖时，非目标区块必须从备份原样复制**：本次重写 privacy 曾顺手删掉导航「指南」项、去掉 active、改 aria-label、加 site.js，全是用户没要求的改动，发现后逐字节恢复。只改用户点名的区块，其余照抄备份。
+- **整文件 Write 覆盖时，非目标区块与结构标记必须从备份原样复制**：本次重写 privacy 曾顺手删掉导航「指南」项、去掉 active、改 aria-label、加 site.js，全是用户没要求的改动，发现后逐字节恢复；更隐蔽的是正文 13 个 `<section class="page-section terms">` 被合并成一个 `<section class="legal">`，CSS 选择器静默失配、整页变裸 HTML 画风。只改用户点名的文字内容，nav/footer、section 的 class 等结构标记一律照抄备份。
 - 下载页按 GitHub Releases 资产列表写：文件名 + 体积 + 图标按钮（图标不带字）；未发布就 alert 占位，不伪造链接。
 - 文档页写实际操作路径与边界，FAQ 标题带序号，不写产品宣传语。
 

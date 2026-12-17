@@ -178,6 +178,7 @@
 | 官网颜色退回验证截图（12-17 夜）| `D:\ThreadLink-Tools\website-verify-shots-v8\`（`home-1440.png`、`home-684.png`、`menu-390.png`、`home-dark-1440.png`）| ~600 KB | 叉号闭合成 X、684px 标题居中、1,856 统计条、深色按钮未浅蓝化目检 | ✅ 可删 |
 | HTML 合法性审计脚本（12-18 凌晨）| `D:\ThreadLink-Tools\html-audit.py` | ~2 KB | 标准库 HTMLParser 查未闭合/孤立闭合/重复 id；五页全过，可复用 | 保留（可复用）|
 | 隐私政策法律文书化备份（12-18 凌晨）| `D:\ThreadLink-Tools\website-backup-20261218-legal\`（6 文件，docs 首页存为 `docs-index.html`）| ~72 KB | 重写 privacy 前的五页 + style.css 快照 | 保留，可忽略 |
+| 隐私页结构修复备份（12-18 凌晨）| `D:\ThreadLink-Tools\website-backup-20261218-privacy-structure\`（`privacy.html`）| ~14 KB | 恢复 13 段式 section 前的裸样式快照 | 保留，可忽略 |
 | 隐私政策排版验证截图（12-18 凌晨）| `D:\ThreadLink-Tools\website-verify-shots-v11\`（`privacy-legal-1440.png`、`privacy-legal-390.png`）| ~500 KB | 桌面/移动端法律文书排版、发布主体简化、零溢出目检 | ✅ 可删 |
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
