@@ -633,6 +633,15 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **踩坑**：①跑马灯 `.platform-track { width: max-content }` 作为 grid item 的子元素，会把 `.hero` 第一列撑爆、右侧 `.hero-visual` 缩成 0 宽（截图像素证实）→ 给 `.hero-copy` 加 `min-width: 0`；②Python 3.13 `http.server` 把 `.svg` 返回成 `image/svg`，Chrome 显示破图，验证 favicon 需在自动化里覆盖 `content-type: image/svg+xml`，不是文件坏。
 - **验证**：无头 Chrome 检查首页/文档/下载/隐私/项目五页，导航五项、Hero 两个按钮、跑马灯 `platform-scroll` 动画 14 个 span、Logo 双 path 的 `fill=#FFFFFF/currentColor`、全站无 `→` 链接、站内链接 0 个 404、favicon 200、无 pageerror；截图 `D:\ThreadLink-Tools\website-verify-shots\`（已登记 INSTALL_LOG §4）。
 
+### 5.18 官网内容补全与横贯跑马灯（2026-12-17）
+
+- **用户纠正**：「删导航栏重复项」不等于「删主页内容」——上一轮误删了首页的能力与使用 section；「旧版」指所有历史版本（已在 §5.17 全量归档）。
+- **首页扩容**：恢复能力（4 行短列表，写具体校验规则、快捷键、实测 252/1856 约 0.6 秒）与使用（三步卡片，限宽 900px 居中，不硬挤），跳转一律用按钮样式，不用箭头字符。Hero 文案也补了「扩展采集 → 桌面端检索统计导出」的完整链路。
+- **横贯跑马灯**：从 Hero 左半栏移到独立 `.platform-band`，全宽浅灰底 + 上下细线（结构抄 QClaw clients）。7 个平台各配一个本地内联 SVG `<symbol>` 图标——外网 CDN 不可达，不引 FontAwesome；两组重复实现无缝，28s 线性循环、悬停暂停、`prefers-reduced-motion` 降级为横向滚动。
+- **子页面扩充**：文档 5 章（平台表 / 能力边界 / 快速开始 / FAQ / 已知限制，约 2088 字）；隐私 10 条正式条款（约 1645 字，含「本机数据未额外加密」的如实说明、儿童隐私、删除路径、第三方与反馈渠道）；下载 6 节（系统要求 / 安装版 / 便携版 / 首次使用 / 发布位置 / 遇到问题）；项目 4 节（仓库 / 三组成部分 / 当前阶段 / 友链）。
+- **本地服务**：新增 `website\serve.sh`，先切到本站目录再起服务，避免从父目录启动导致 `/docs/index.html` 等子页面 404；隔夜后台进程被清理时重跑即可。
+- **验证**：无头 Chrome 五页全 200、站内链接 0 个 404、文档 5 个锚点全部存在、跑马灯全宽 1440px 且动画生效、无 pageerror；截图 `D:\ThreadLink-Tools\website-verify-shots\`（`home-v2-full.png`、`docs-v2-full.png`、`privacy-v2-full.png` 等，已登记 INSTALL_LOG §4）。
+
 ---
 
 ## 6. 已知问题（未修，按严重度）

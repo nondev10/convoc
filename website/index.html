@@ -10,6 +10,17 @@
 </head>
 <body>
 
+  <!-- 平台图标：本地内联 SVG，离线可用；配合跑马灯的文字名使用 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="p-chatgpt" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6c1.35 0 2.3 1.1 2.3 2.45v1.9l2.1 1.2 1.9-1.1c1.15-.65 2.55-.25 3.2.9.65 1.15.2 2.55-.9 3.2l-1.9 1.1v2.1c0 1.35-.95 2.45-2.3 2.45s-2.3-1.1-2.3-2.45v-1.9l-2.1-1.2-1.9 1.1c-1.15.65-2.55.25-3.2-.9-.65-1.15-.2-2.55.9-3.2l1.9-1.1V5.05C9.7 3.7 10.65 2.6 12 2.6z"/></symbol>
+    <symbol id="p-claude" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.75 5.25L19 5.5l-1.75 5.25L22.5 12l-5.25 1.25L19 18.5l-5.25-1.75L12 22l-1.75-5.25L5 18.5l1.75-5.25L1.5 12l5.25-1.25L5 5.5l5.25 1.75L12 2z"/></symbol>
+    <symbol id="p-gemini" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8c.65 5.55 4.65 9.55 10.2 10.2C16.65 12.65 12.65 16.65 12 22.2 11.35 16.65 7.35 12.65 1.8 12 7.35 11.35 11.35 7.35 12 1.8z"/></symbol>
+    <symbol id="p-kimi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.8 15.1A9 9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9z"/></symbol>
+    <symbol id="p-qwen" viewBox="0 0 24 24"><path fill="currentColor" d="M7 18.6a4.3 4.3 0 0 1-.3-8.6A5.7 5.7 0 0 1 17.5 9.1a4.8 4.8 0 0 1 .1 9.5H7z"/></symbol>
+    <symbol id="p-deepseek" viewBox="0 0 24 24"><path fill="currentColor" d="M2.4 13.6c2.6-4.4 9.2-6.1 14.8-3.3l2.9-2.2-.9 4.4c-.8 3.9-6.7 6.6-12.1 5.1-2-.5-3.4-1.6-4.7-3.1z"/><circle cx="8.2" cy="12.7" r="1" fill="#F7F8FA"/></symbol>
+    <symbol id="p-yuanbao" viewBox="0 0 24 24"><path fill="currentColor" d="M4.2 8.3c2.4-2.2 13.2-2.2 15.6 0l-1.7 7.4c-2 2-10.2 2-12.2 0L4.2 8.3z"/><path d="M8.1 8.4c1-1.4 6.8-1.4 7.8 0" fill="none" stroke="#F7F8FA" stroke-width="1.1"/></symbol>
+  </svg>
+
   <header class="nav">
     <div class="nav-inner">
       <a class="brand" href="index.html">
@@ -35,16 +46,10 @@
     <section class="hero">
       <div class="hero-copy">
         <h1>聊过的东西，<br />收在一台电脑里。</h1>
-        <p class="lede">七个平台的对话，存成本地档案。检索、统计、导出，都在你自己的电脑上完成。</p>
+        <p class="lede">七个平台的对话，存成本地档案。浏览时由扩展采集，导入桌面端后检索、统计、导出，都在你自己的电脑上完成。</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">下载</a>
           <a class="btn ghost" href="docs/index.html#guide">快速开始</a>
-        </div>
-        <div class="platform-marquee" aria-label="支持的平台">
-          <div class="platform-track">
-            <span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Kimi</span><span>通义千问</span><span>DeepSeek</span><span>腾讯元宝</span>
-            <span aria-hidden="true">ChatGPT</span><span aria-hidden="true">Claude</span><span aria-hidden="true">Gemini</span><span aria-hidden="true">Kimi</span><span aria-hidden="true">通义千问</span><span aria-hidden="true">DeepSeek</span><span aria-hidden="true">腾讯元宝</span>
-          </div>
         </div>
       </div>
 
@@ -61,23 +66,10 @@
           </g>
           <rect x="66" y="72" width="70" height="10" rx="5" fill="#2E3D4D"/>
           <line x1="196" y1="52" x2="196" y2="392" stroke="#E4E8ED"/>
-          <g>
-            <rect x="20" y="104" width="160" height="44" rx="8" fill="#F0F4F8"/>
-            <rect x="30" y="114" width="96" height="8" rx="4" fill="#2E3D4D"/>
-            <rect x="30" y="130" width="118" height="6" rx="3" fill="#D8DDE3"/>
-          </g>
-          <g>
-            <rect x="30" y="168" width="104" height="8" rx="4" fill="#5B6B7C"/>
-            <rect x="30" y="184" width="112" height="6" rx="3" fill="#E4E8ED"/>
-          </g>
-          <g>
-            <rect x="30" y="222" width="88" height="8" rx="4" fill="#5B6B7C"/>
-            <rect x="30" y="238" width="120" height="6" rx="3" fill="#E4E8ED"/>
-          </g>
-          <g>
-            <rect x="30" y="276" width="110" height="8" rx="4" fill="#5B6B7C"/>
-            <rect x="30" y="292" width="98" height="6" rx="3" fill="#E4E8ED"/>
-          </g>
+          <g><rect x="20" y="104" width="160" height="44" rx="8" fill="#F0F4F8"/><rect x="30" y="114" width="96" height="8" rx="4" fill="#2E3D4D"/><rect x="30" y="130" width="118" height="6" rx="3" fill="#D8DDE3"/></g>
+          <g><rect x="30" y="168" width="104" height="8" rx="4" fill="#5B6B7C"/><rect x="30" y="184" width="112" height="6" rx="3" fill="#E4E8ED"/></g>
+          <g><rect x="30" y="222" width="88" height="8" rx="4" fill="#5B6B7C"/><rect x="30" y="238" width="120" height="6" rx="3" fill="#E4E8ED"/></g>
+          <g><rect x="30" y="276" width="110" height="8" rx="4" fill="#5B6B7C"/><rect x="30" y="292" width="98" height="6" rx="3" fill="#E4E8ED"/></g>
           <rect x="224" y="76" width="150" height="66" rx="12" fill="#F0F4F8"/>
           <rect x="238" y="92" width="90" height="8" rx="4" fill="#5B6B7C"/>
           <rect x="238" y="108" width="118" height="8" rx="4" fill="#8A97A5"/>
@@ -95,6 +87,67 @@
           <rect x="240" y="358" width="120" height="6" rx="3" fill="#3D5A80"/>
         </svg>
       </div>
+    </section>
+
+    <!-- ============ 平台跑马灯：横贯全宽 ============ -->
+    <section class="platform-band" aria-label="支持的平台">
+      <div class="platform-track">
+        <span class="platform-item"><svg><use href="#p-chatgpt"/></svg>ChatGPT</span>
+        <span class="platform-item"><svg><use href="#p-claude"/></svg>Claude</span>
+        <span class="platform-item"><svg><use href="#p-gemini"/></svg>Gemini</span>
+        <span class="platform-item"><svg><use href="#p-kimi"/></svg>Kimi</span>
+        <span class="platform-item"><svg><use href="#p-qwen"/></svg>通义千问</span>
+        <span class="platform-item"><svg><use href="#p-deepseek"/></svg>DeepSeek</span>
+        <span class="platform-item"><svg><use href="#p-yuanbao"/></svg>腾讯元宝</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-chatgpt"/></svg>ChatGPT</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-claude"/></svg>Claude</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-gemini"/></svg>Gemini</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-kimi"/></svg>Kimi</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-qwen"/></svg>通义千问</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-deepseek"/></svg>DeepSeek</span>
+        <span class="platform-item" aria-hidden="true"><svg><use href="#p-yuanbao"/></svg>腾讯元宝</span>
+      </div>
+    </section>
+
+    <!-- ============ 能力 ============ -->
+    <section class="section">
+      <div class="section-head">
+        <h2>能力</h2>
+        <p>从采集到复盘，四步都在这台电脑上。</p>
+      </div>
+      <div class="row-list">
+        <div class="row"><span class="row-no">01</span><h3>七平台采集</h3><p>浏览对话页时由扩展识别，列表与正文分离校验，脏数据直接丢弃。</p></div>
+        <div class="row"><span class="row-no">02</span><h3>本地档案库</h3><p>标题、正文或全部范围检索，平台筛选；Ctrl+F 聚焦，Esc 清空。数据只写进本机 IndexedDB。</p></div>
+        <div class="row"><span class="row-no">03</span><h3>统计复盘</h3><p>平台分布、词频 Top30、月度趋势；口径可选全部会话或当前筛选，数据变化自动重算。</p></div>
+        <div class="row"><span class="row-no">04</span><h3>批量整理</h3><p>扩展导出 JSON，桌面端拖入或点「导入 JSON」单事务写入；252 会话 / 1856 消息实测约 0.6 秒。</p></div>
+      </div>
+      <p class="page-note"><a class="btn ghost" href="docs/index.html#features">查看能力文档</a></p>
+    </section>
+
+    <!-- ============ 使用 ============ -->
+    <section class="section alt">
+      <div class="section-head">
+        <h2>使用</h2>
+        <p>三步，从浏览器到档案库。</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <h3>浏览时存档</h3>
+          <p>扩展在对话页识别并保存，导出为 JSON。无需复制粘贴。</p>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <h3>导入桌面端</h3>
+          <p>打开客户端，拖入文件或点「导入 JSON」，结果会提示会话数与消息数。</p>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <h3>检索与复盘</h3>
+          <p>会话页搜索、筛选、阅读；分析页看分布与趋势，需要时导出归档。</p>
+        </li>
+      </ol>
+      <p class="page-note"><a class="btn ghost" href="docs/index.html#guide">阅读快速开始</a></p>
     </section>
 
     <!-- ============ 下载 ============ -->

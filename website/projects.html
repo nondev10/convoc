@@ -31,7 +31,7 @@
     <div class="page-head">
       <a class="back" href="index.html">返回首页</a>
       <h1>项目与友链</h1>
-      <p>ThreadLink 的三个组成部分，以及相关链接。</p>
+      <p>ThreadLink 的三个组成部分、仓库地址与相关链接。</p>
     </div>
 
     <section class="page-section">
@@ -39,33 +39,29 @@
       <div class="repo-card">
         <div>
           <h3>nondev10/threadlink-ai</h3>
-          <p>源码与版本记录公开在这里。</p>
+          <p>源码与版本记录公开在这里。代码已推送，0.1.0 安装包尚未上传到 Releases。</p>
         </div>
         <div class="repo-actions">
           <a class="btn ghost" href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">查看仓库</a>
+          <a class="btn ghost" href="https://github.com/nondev10/threadlink-ai/releases" target="_blank" rel="noopener">Releases</a>
         </div>
       </div>
     </section>
 
-    <section class="page-section">
+    <section class="page-section terms">
       <h2>组成部分</h2>
-      <ul class="page-list">
-        <li>
-          <span class="no">01</span>
-          <h3>Extension</h3>
-          <p>浏览器扩展。在受支持平台的对话页识别会话，校验后导出 JSON。</p>
-        </li>
-        <li>
-          <span class="no">02</span>
-          <h3>Client</h3>
-          <p>桌面客户端。Tauri 2 + Vue 3，本地档案库、全文检索与分析洞察；当前 v0.1.0。</p>
-        </li>
-        <li>
-          <span class="no">03</span>
-          <h3>Website</h3>
-          <p>本站。零依赖静态页面，文档、下载与隐私条款都在这里。</p>
-        </li>
-      </ul>
+      <h3>Extension — 浏览器扩展</h3>
+      <p>负责在七个平台的对话页识别会话，分开校验列表与正文，按平台去重后导出 JSON。采集端的核心原则是「宁可少抓，不可写脏」：没有 AI 回复、导航失败、校验不通过的条目一律丢弃。平台页面结构变动时，可用扩展内置自检导出选择器状态来定位问题。</p>
+      <h3>Client — 桌面客户端</h3>
+      <p>Tauri 2 + Vue 3 应用，当前版本 0.1.0。提供本地档案库、全文检索（标题 / 正文 / 全部）、平台筛选、分析洞察（平台分布 / 词频 Top30 / 月度趋势，统计口径可选）和批量导入。数据写入本机 IndexedDB，不上传、无账号。</p>
+      <h3>Website — 本站</h3>
+      <p>零依赖静态官网，只有 HTML、CSS 和内联 SVG，没有构建步骤和 JS 依赖。承载首页、文档、下载、隐私条款与本页。改 Logo 时需同步客户端与图标生成器。</p>
+    </section>
+
+    <section class="page-section terms">
+      <h2>当前阶段</h2>
+      <p>v0.1.0 已经覆盖了采集、导入、检索与基础统计的完整链路。尚未实现的能力包括 AI 总结、知识图谱、时间线、云端同步与多设备协作；这些属于后续阶段，不在当前版本里。</p>
+      <p>如果打算参与改进，优先从仓库 Issue 入手：描述具体平台、复现步骤和预期行为。提交包含真实对话的导出文件会泄露隐私，请不要附上。</p>
     </section>
 
     <section class="page-section">
@@ -73,6 +69,8 @@
       <ul class="link-list">
         <li><strong>GitHub 仓库</strong><a href="https://github.com/nondev10/threadlink-ai" target="_blank" rel="noopener">nondev10/threadlink-ai</a></li>
         <li><strong>GitHub Releases</strong><a href="https://github.com/nondev10/threadlink-ai/releases" target="_blank" rel="noopener">桌面端发布位置</a></li>
+        <li><strong>文档</strong><a href="docs/index.html">平台、能力与快速开始</a></li>
+        <li><strong>隐私条款</strong><a href="privacy.html">数据处理说明</a></li>
         <li><strong>TEN</strong>技术与策略写作站（链接待补）</li>
       </ul>
     </section>

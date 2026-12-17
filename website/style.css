@@ -137,31 +137,42 @@ body {
 }
 .btn.ghost:hover { border-color: var(--ink-400); color: var(--ink-900); }
 
-/* ============ 平台跑马灯 ============ */
-.platform-marquee {
-  position: relative;
+/* ============ 平台跑马灯：横贯全宽（参考 QClaw clients） ============ */
+.platform-band {
   overflow: hidden;
+  background: var(--paper-2);
   border-top: 1px solid var(--ink-150);
   border-bottom: 1px solid var(--ink-150);
-  padding: 13px 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  padding: 16px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
 .platform-track {
   display: flex;
-  gap: 34px;
+  align-items: center;
+  gap: 56px;
   width: max-content;
-  animation: platform-scroll 26s linear infinite;
+  animation: platform-scroll 28s linear infinite;
 }
 
 .platform-track:hover { animation-play-state: paused; }
 
-.platform-track span {
-  font-size: 12.5px;
+.platform-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--ink-500);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
-  letter-spacing: .02em;
+}
+
+.platform-item svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ink-400);
+  flex: none;
 }
 
 @keyframes platform-scroll {
@@ -170,7 +181,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .platform-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .platform-band { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .platform-track { animation: none; }
 }
 
@@ -200,6 +211,65 @@ body {
 }
 
 .section-head p { color: var(--ink-500); font-size: 15px; }
+
+.section.alt {
+  max-width: none;
+  background: var(--paper-2);
+  border-top: 1px solid var(--ink-150);
+  border-bottom: 1px solid var(--ink-150);
+}
+.section.alt > * { max-width: 1080px; margin-left: auto; margin-right: auto; }
+
+/* ============ 能力：短行列表 ============ */
+.row-list { border-top: 1px solid var(--ink-150); }
+
+.row {
+  display: grid;
+  grid-template-columns: 48px 170px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 18px 8px;
+  border-bottom: 1px solid var(--ink-150);
+}
+
+.row-no {
+  font-size: 12px;
+  color: var(--accent-600);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.row h3 { font-size: 15px; font-weight: 650; }
+.row p { font-size: 13px; color: var(--ink-500); }
+
+/* ============ 使用：三步（限宽，不硬挤） ============ */
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.steps li {
+  background: var(--paper);
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+  padding: 24px 20px;
+}
+
+.step-no {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent-600);
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps h3 { font-size: 15px; margin-bottom: 8px; }
+.steps p { font-size: 13px; color: var(--ink-500); }
 
 /* ============ 仓库窗口 ============ */
 .repo-card {
@@ -416,12 +486,36 @@ body {
 }
 
 /* ============ 隐私条款正文 ============ */
+.page-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--ink-150);
+  margin: 8px 0 4px;
+}
+
+.page-table th,
+.page-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--ink-150);
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.page-table th {
+  color: var(--ink-400);
+  font-weight: 600;
+  font-size: 12px;
+}
+
 .terms h3 {
   font-size: 14px;
   font-weight: 650;
   margin: 24px 0 6px;
   color: var(--ink-900);
 }
+
+.terms strong { color: var(--ink-900); font-weight: 650; }
 
 .terms p {
   font-size: 13.5px;
@@ -456,11 +550,16 @@ body {
   .nav-links { display: none; }
   .repo-card { flex-direction: column; align-items: flex-start; }
   .platform-grid { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 40px 140px 1fr; }
+  .steps { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
+  .row { grid-template-columns: 32px 1fr; }
+  .row p { grid-column: 2 / 3; }
   .dl-grid { grid-template-columns: 1fr; }
   .page-list li { grid-template-columns: 40px 1fr; }
   .page-list p { grid-column: 2 / 3; }
   .link-list strong { display: block; min-width: 0; }
+  .page-table th, .page-table td { padding: 10px 6px; font-size: 12px; }
 }

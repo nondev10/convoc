@@ -6,8 +6,9 @@ ThreadLink 官网静态页面。零依赖：只有 HTML、CSS 和内联 SVG，�
 
 ```
 website/
-├── index.html            首页（Hero / 平台跑马灯 / 下载 / 仓库 / 隐私收尾）
-├── docs/index.html       文档（#platforms 平台、#features 能力、#guide 快速开始）
+├── serve.sh              本地预览脚本（切到本站目录再起服务，避免子页面 404）
+├── index.html            首页（Hero / 横贯平台跑马灯 / 能力 / 使用 / 下载 / 仓库 / 隐私收尾）
+├── docs/index.html       文档（#platforms 平台、#features 能力、#guide 快速开始、#faq、#limits）
 ├── download.html         下载（安装版 / 便携版 / GitHub Releases）
 ├── privacy.html          隐私条款
 ├── projects.html         项目与友链（仓库 / 组成部分 / 友链）
@@ -21,14 +22,15 @@ website/
 
 ## 运行
 
-直接打开 `website/index.html`，或起一个静态服务器：
+直接打开 `website/index.html`，或用自带脚本起静态服务器（推荐，子页面路径不会错）：
 
 ```bash
 cd website
-python -m http.server 8000
+./serve.sh        # 默认 8322 端口；也可 ./serve.sh 9000
 ```
 
-然后访问 `http://localhost:8000`。
+然后访问 `http://127.0.0.1:8322`。脚本会先切到 `website/` 再起服务，
+避免从父目录启动导致 `/docs/index.html` 等子页面 404。隔夜后台进程若被清理，重新运行脚本即可。
 
 > 本地预览坑：Python 3.13 的 `http.server` 把 `.svg` 返回为 `image/svg`（不是 `image/svg+xml`），
 > Chrome 会把 favicon 显示成破图。文件本身没问题，正式部署配置正确 MIME 即可；
@@ -37,5 +39,5 @@ python -m http.server 8000
 ## 改动约定
 
 - Logo 几何源在 `assets/logo.svg`；下方气泡必须是真实白色填充 + 描边，不能靠白色背景显白。改 Logo 时同步 favicon、各页内联 SVG、客户端 `App.vue` 与 `gen-brand-icons.mjs`。
-- 平台跑马灯用 CSS 动画（`.platform-track`，26s 线性循环，悬停暂停，`prefers-reduced-motion` 降级为横向滚动），平台名写两遍实现无缝衔接。
+- 平台跑马灯是横贯全宽的 `.platform-band`（浅灰底 + 上下细线，参考 QClaw clients），`.platform-track` 用 CSS 动画 28s 线性循环、悬停暂停、`prefers-reduced-motion` 降级为横向滚动；平台名 + 本地内联 SVG 图标写两遍实现无缝衔接，不依赖外部字体或 CDN。
 - 所有旧版快照放在 `legacy/`（按提交分目录，含最早的 `71afa25` 和首次商务风重做 `888697b`），入口是 `legacy/index.html`；由父仓库 `.gitignore` 的 `website/legacy/` 规则忽略，仅用于本地对照，不要提交。

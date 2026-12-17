@@ -32,75 +32,80 @@
     <div class="page-head">
       <a class="back" href="../index.html">返回首页</a>
       <h1>文档</h1>
-      <p>平台、能力与快速开始的实际操作路径。按需要直达对应章节。</p>
+      <p>ThreadLink 由浏览器扩展和桌面客户端两部分组成。本页写清采集范围、功能边界和实际操作步骤，按需要直达对应章节。</p>
       <nav class="doc-toc" aria-label="文档章节">
         <a class="btn ghost" href="#platforms">支持平台</a>
         <a class="btn ghost" href="#features">能力</a>
         <a class="btn ghost" href="#guide">快速开始</a>
+        <a class="btn ghost" href="#faq">常见问题</a>
+        <a class="btn ghost" href="#limits">已知限制</a>
       </nav>
     </div>
 
-    <section class="page-section" id="platforms">
+    <section class="page-section terms" id="platforms">
       <h2>支持平台</h2>
-      <p class="page-note">扩展在下列平台的对话页识别会话，保存前校验列表与正文；校验不通过的条目直接丢弃。</p>
-      <div class="platform-grid">
-        <div class="platform-item"><strong>ChatGPT</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>Claude</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>Gemini</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>Kimi</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>通义千问</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>DeepSeek</strong><span>对话页采集 · 已适配</span></div>
-        <div class="platform-item"><strong>腾讯元宝</strong><span>对话页采集 · 已适配</span></div>
-      </div>
-      <p class="page-note">平台页面结构会变动。发现某个平台不再保存时，先看扩展自检导出的选择器状态，再改适配器。</p>
+      <p>扩展在下列平台的对话页识别会话。保存前会分别校验列表与正文，校验不通过的条目直接丢弃，不写进档案库。</p>
+      <table class="page-table">
+        <thead><tr><th>平台</th><th>采集入口</th><th>保存内容</th></tr></thead>
+        <tbody>
+          <tr><td>ChatGPT</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>Claude</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>Gemini</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>Kimi</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>通义千问</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>DeepSeek</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+          <tr><td>腾讯元宝</td><td>对话详情页</td><td>会话标题、消息列表与正文</td></tr>
+        </tbody>
+      </table>
+      <h3>采集的边界</h3>
+      <p>只保存对话页里可见的会话与消息。没有 AI 回复的对话、导航失败的条目会被丢弃；部分平台不提供消息时间，导出的时间戳可能为空，列表因此统一显示绝对日期，不以抓取时间冒充对话时间。</p>
+      <h3>页面改版怎么办</h3>
+      <p>平台页面结构会变，选择器可能失效。扩展内置「一键自检并导出日志」，导出结果里能看到各选择器的命中状态。先确认是选择器问题还是登录态问题，再改适配器；不要直接清空已有数据。</p>
     </section>
 
-    <section class="page-section" id="features">
+    <section class="page-section terms" id="features">
       <h2>能力</h2>
-      <ul class="page-list">
-        <li>
-          <span class="no">01</span>
-          <h3>采集</h3>
-          <p>浏览对话页时由扩展识别并保存；列表与正文分离校验，按平台去重。</p>
-        </li>
-        <li>
-          <span class="no">02</span>
-          <h3>档案库</h3>
-          <p>桌面端按会话归档，支持标题、正文或全部范围检索，可按平台筛选；Ctrl+F 聚焦搜索框，Esc 清空。</p>
-        </li>
-        <li>
-          <span class="no">03</span>
-          <h3>分析</h3>
-          <p>平台分布、词频 Top30、月度趋势，随筛选与数据变化重算；统计口径可选全部会话或仅当前筛选。</p>
-        </li>
-        <li>
-          <span class="no">04</span>
-          <h3>整理</h3>
-          <p>扩展导出 JSON；桌面端点「导入 JSON」或直接拖入窗口批量写入。清空本机数据需二次确认。</p>
-        </li>
-      </ul>
+      <h3>01 采集</h3>
+      <p>浏览对话页时由扩展识别列表与正文，两边分离校验后再写入本机浏览器存储。按平台生成对话标识去重，重复访问不会重复堆积；同一会话再次抓取会更新已存内容。宁可少抓，不可写脏。</p>
+      <h3>02 本地档案库</h3>
+      <p>桌面端按会话归档，支持三种检索范围：标题、正文、全部。正文检索有防抖，命中片段会高亮；平台筛选只列当前数据里实际出现的平台，不会出现点了没结果的按钮。列表显示绝对日期（YYYY-MM-DD），鼠标悬停可看原始更新时间。Ctrl/Cmd+F 聚焦搜索框，Esc 清空搜索。</p>
+      <h3>03 统计复盘</h3>
+      <p>分析页包含概览卡、平台分布、词频 Top30 和月度趋势。统计口径可选「全部会话」或「仅当前筛选」：后者跟随侧栏的搜索关键词与平台筛选，空结果会明确提示而不是画空图。数据导入或筛选变化后自动重算，无需手动刷新。数据集中在单月时，趋势图会提示跨度不足而不是画一条孤点。</p>
+      <h3>04 导入与整理</h3>
+      <p>扩展导出 JSON，桌面端点侧栏「导入 JSON」或直接把文件拖进窗口。批量写入用单个 IndexedDB 事务，252 个会话 / 1856 条消息实测约 0.6 秒。导入结果提示会话数、消息数、跳过数与用时；格式错误、缺字段、空会话会给出具体原因，不会静默失败。侧栏「清空」删除本机全部会话与消息，需二次确认，已导出的 JSON 不受影响。</p>
     </section>
 
-    <section class="page-section" id="guide">
+    <section class="page-section terms" id="guide">
       <h2>快速开始</h2>
-      <ul class="page-list">
-        <li>
-          <span class="no">01</span>
-          <h3>安装扩展</h3>
-          <p>在支持的平台打开对话页，由扩展识别并保存会话，再导出为 JSON 文件。</p>
-        </li>
-        <li>
-          <span class="no">02</span>
-          <h3>导入桌面端</h3>
-          <p>打开客户端，点侧栏「导入 JSON」，或把文件拖进窗口。导入结果会提示会话数与消息数；中途失败会说明原因。</p>
-        </li>
-        <li>
-          <span class="no">03</span>
-          <h3>检索与复盘</h3>
-          <p>会话页搜索、筛选与阅读；切到「分析」查看分布与趋势。数据只在本机，需要换机时自行转移导出的 JSON。</p>
-        </li>
-      </ul>
+      <h3>01 安装扩展并采集</h3>
+      <p>安装浏览器扩展后，在支持的平台打开对话页。扩展识别并保存会话；浏览过的对话会留在扩展的本机存储里。确认需要的会话都在之后，从扩展导出 JSON 文件。导出文件请放在你自己的目录里，它包含完整的对话正文。</p>
+      <h3>02 导入桌面端</h3>
+      <p>打开 ThreadLink Desktop，点侧栏「导入 JSON」，或把导出的文件直接拖进窗口。进度、结果与错误都显示在应用内，不用看弹窗。首次导入会建立正文索引，之后搜索正文不需要重新导入。若提示文件不是导出格式，检查是否选错了文件、是否被编辑器改过编码。</p>
+      <h3>03 检索与复盘</h3>
+      <p>在「会话」页搜索、筛选、打开会话阅读；每条消息可复制。切到「分析」查看平台分布、词频与月度趋势，按需要切换统计口径。需要换机或备份时，把导出的 JSON 一起转移；客户端本身没有云同步。</p>
       <p class="page-note">还没有客户端？先去<a href="../download.html">下载页</a>取安装包或便携版。</p>
+    </section>
+
+    <section class="page-section terms" id="faq">
+      <h2>常见问题</h2>
+      <h3>导入后搜不到正文</h3>
+      <p>正文索引在导入时重建。如果搜索范围选的是「标题」，改用「正文」或「全部」；仍搜不到时重新导入一次该文件。</p>
+      <h3>某个平台不再保存对话</h3>
+      <p>先用扩展自检导出选择器状态，确认页面是否改版、是否处于未登录状态。页面结构变化需要更新适配器，不是桌面端的问题。</p>
+      <h3>分析页是空的</h3>
+      <p>先在「会话」页导入 JSON；若侧栏筛选命中为空，切回「全部会话」口径或点重置。单月数据不画趋势曲线，属正常提示。</p>
+      <h3>数据存在哪里</h3>
+      <p>扩展数据在浏览器本地存储；导入后的会话与消息在本机 WebView2 用户数据目录的 IndexedDB。客户端不上传，也没有账号体系。</p>
+      <h3>清空之后还能恢复吗</h3>
+      <p>客户端「清空」不可撤销。但你已经导出的 JSON 文件不会被自动删除，重新导入即可恢复那部分数据。</p>
+      <h3>为什么显示的时间不是对话时间</h3>
+      <p>部分平台不暴露消息时间，导出的时间戳可能为空。列表统一显示绝对日期，避免把抓取时间误当成对话时间。</p>
+    </section>
+
+    <section class="page-section terms" id="limits">
+      <h2>已知限制</h2>
+      <p>当前版本 focus 在采集、检索与统计。以下能力尚未实现：AI 总结、知识图谱、时间线、云端同步、多设备协作。分析页提供的是基础统计，不是语义理解；词频统计基于分词结果，不区分提问与回答的角色差异。</p>
+      <p>桌面端仅提供 Windows x64 安装包与便携版。其他平台需要使用浏览器扩展导出 JSON，再在支持的 Windows 设备上导入。</p>
     </section>
   </main>
 
