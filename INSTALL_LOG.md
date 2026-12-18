@@ -184,6 +184,8 @@
 | 迁移改名备份（12-18 下午）| `D:\ThreadLink-Tools\convoc-migration-backup-20261218\`（22 文件 ~293 KB）| ~293 KB | 改名前 39 个待改文本文件的快照（含工作区 AGENTS.md） | 保留，可忽略 |
 | 改名脚本（12-18 下午）| `D:\ThreadLink-Tools\rename-to-convoc.py` | ~3 KB | 占位符保护法批量改品牌字样、保三处数据标识，可复用 | 保留（可复用）|
 | 改名验证脚本（12-18 下午）| `D:\ThreadLink-Tools\convoc-verify.cjs`、`convoc-import-smoke.cjs` | ~4 KB | 五页品牌/完整性 70 项断言 + 浏览器导入冒烟 | 保留（可复用）|
+| 数据全量清洗备份（12-18 下午）| `D:\ThreadLink-Tools\backup\20261218-convoc-data-clean\`（client-src / extension-src / tauri.conf）| ~471 KB | 读取层标识全改前的源码快照，含旧库名/字段/identifier | 保留，可忽略 |
+| 新旧库迁移验证脚本（12-18 下午）| `D:\ThreadLink-Tools\convoc-migration-verify.cjs` | ~3 KB | 浏览器植入旧库 threadlink-db → 重载触发迁移 → 断言新库有数据、旧库已删、零 JS 错误 | 保留（可复用）|
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
 > 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。

@@ -1,6 +1,6 @@
 # ThreadLink 任务与阶段进度
 
-> 更新日期：2026-12-16
+> 更新日期：2026-12-18
 
 ---
 
@@ -72,7 +72,9 @@
 | 多设备同步 | Phase 2/3 |
 | client / website 独立 Git 仓库 | 按需初始化，不自动首 commit |
 | 文档与规格归档 | `spec_*.txt` 可逐步结构化入库 |
-| 迁移至 `E:\Desktop\WORK\03-Develop\01-Right\Convoc` + 改名 `Convoc` | ✅ 2026-12-18。三仓库整体搬移、HEAD 与未提交改动原样带过；显示层全改 Convoc，三处数据标识（`threadlink-db`/`threadLinkVersion`/`com.threadlink.desktop`）刻意保留保兼容；工作区 AGENTS.md 12 处 + D 盘脚本 19 处路径同步。client/extension build + 官网 70 项 + 导入冒烟全过。详见 HANDOVER §5.28。**待用户**: GitHub 仓库改名（未改名则官网链接 404） |
+| 迁移至 `E:\Desktop\WORK\03-Develop\01-Right\Convoc` + 改名 `Convoc` | ✅ 2026-12-18。三仓库整体搬移、HEAD 与未提交改动原样带过；工作区 AGENTS.md 12 处 + D 盘脚本 19 处路径同步。详见 HANDOVER §5.28 |
+| 数据标识全量清洗（用户拍板：不再保留旧标识兼容） | ✅ 2026-12-18。读取层全改：`threadlink-db`→`convoc-db`、`threadLinkVersion`→`convocVersion`、`threadlink-export-*`→`convoc-export-*`、缓存前缀、Tauri identifier、类型文件重命名为 `types/convoc.ts`；新旧库一次性自动迁移（读旧库→写新库→删旧库，失败保留重试）；6 份磁盘导出/测试数据字段清洗并校验；client/extension build 通过。详见 HANDOVER §5.28 |
+| GitHub 仓库改名 `nondev10/threadlink-ai` → `nondev10/convoc` | ✅ 2026-12-18。`gh repo rename` 完成，旧名自动跳转，本地 origin 已同步；官网五页链接全部可达 |
 
 ---
 
