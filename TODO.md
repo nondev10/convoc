@@ -72,6 +72,7 @@
 | 多设备同步 | Phase 2/3 |
 | client / website 独立 Git 仓库 | 按需初始化，不自动首 commit |
 | 文档与规格归档 | `spec_*.txt` 可逐步结构化入库 |
+| 迁移至 `E:\Desktop\WORK\03-Develop` + 可能改名 `ToConvers` | 用户 12-18 预告，**选择先不动、留清单**。搬目录本身不崩（无软链、git 全相对引用、两子仓库为 gitlink）；真风险在改名触及的数据层：`threadlink-db` / `threadLinkVersion` / `com.threadlink.desktop` 三处标识。完整清单见工作区 memory `2026-12-18.md`。执行时先搬目录→同步 AGENTS.md 与 D 盘验证脚本路径→定数据兼容策略再改品牌字样与 GitHub 仓库名→全量验证 |
 
 ---
 
