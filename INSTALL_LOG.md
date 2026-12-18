@@ -109,7 +109,8 @@
 
 ## 四、工作区外产物登记（2026-12-15 新增，用户明确要求）
 
-> **规则**：凡在工作区 `E:\Desktop\ThreadLink\` 之外产生的文件/目录，一律登记在这里。
+> **规则**：凡在工作区 `C:\Users\16019\WorkBuddy\main` 之外产生的文件/目录，一律登记在这里。
+> 2026-12-18 项目已迁移并改名：项目根从 `E:\Desktop\ThreadLink\` 改为 **`E:\Desktop\WORK\03-Develop\01-Right\Convoc\`**（本登记表的"工作区内产物"现指新路径下、被 .gitignore 忽略的 `client\release\`、`src-tauri\target\` 等）。
 > 之前的漏洞：只登记了"安装的软件"，没登记"产生的文件"。本节补齐。
 > 以下均为**本轮（12-15）产生**；`D:\ThreadLink-Tools\edge-e2e-*`、`edge-l3-*`
 > 是更早的 Edge 事故遗留，不属于本轮。
@@ -180,6 +181,9 @@
 | 隐私政策法律文书化备份（12-18 凌晨）| `D:\ThreadLink-Tools\website-backup-20261218-legal\`（6 文件，docs 首页存为 `docs-index.html`）| ~72 KB | 重写 privacy 前的五页 + style.css 快照 | 保留，可忽略 |
 | 隐私页结构修复备份（12-18 凌晨）| `D:\ThreadLink-Tools\website-backup-20261218-privacy-structure\`（`privacy.html`）| ~14 KB | 恢复 13 段式 section 前的裸样式快照 | 保留，可忽略 |
 | 隐私政策排版验证截图（12-18 凌晨）| `D:\ThreadLink-Tools\website-verify-shots-v11\`（`privacy-legal-1440.png`、`privacy-legal-390.png`）| ~500 KB | 桌面/移动端法律文书排版、发布主体简化、零溢出目检 | ✅ 可删 |
+| 迁移改名备份（12-18 下午）| `D:\ThreadLink-Tools\convoc-migration-backup-20261218\`（22 文件 ~293 KB）| ~293 KB | 改名前 39 个待改文本文件的快照（含工作区 AGENTS.md） | 保留，可忽略 |
+| 改名脚本（12-18 下午）| `D:\ThreadLink-Tools\rename-to-convoc.py` | ~3 KB | 占位符保护法批量改品牌字样、保三处数据标识，可复用 | 保留（可复用）|
+| 改名验证脚本（12-18 下午）| `D:\ThreadLink-Tools\convoc-verify.cjs`、`convoc-import-smoke.cjs` | ~4 KB | 五页品牌/完整性 70 项断言 + 浏览器导入冒烟 | 保留（可复用）|
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
 > 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。

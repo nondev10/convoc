@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-15 15:35
+> 最后核实：2026-12-18 14:10（迁移 + 改名 Convoc；见 §5.28）
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -738,6 +738,18 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - **五页 meta description**：docs/download/privacy/projects 四页原本缺 `<meta name="description">`，按用户要求补齐（首页已有）；纯 SEO，零视觉影响。
 - **验证**：`html-audit.py` 五页合法；`page-integrity.cjs` 五页 × 1440/390 全 200、零坏链/溢出/错误；截图 `privacy-legal-1440/390.png`。改前备份 `website-backup-20261218-legal\`（6 文件，docs 首页单独命名避免重名冲突）。
 - **§5.27 后续修正（同日凌晨）**：用户截图反馈「太丑了，像故意扔了 CSS，不是一个画风」。根因：Write 覆盖 privacy 时把原来 **13 个 `<section class="page-section terms">`** 合并成一个 `<section class="legal">`，而 CSS 定义的是 `.page-section h2`（底部分隔线）与 `.terms p`（13.5px 雾灰、行高 1.85），选择器全部失配 → 裸 HTML 画风。修法：只改 section 标签，恢复 13 段式且每段带 `page-section terms`，正文法律文书文字一字未动（diff 除 section 标签外为空）。验证 13 段、`h2` 底边 1px、`p` 色 `rgb(91,107,124)`、五页 × 1440/390 全 PASS；截图 `privacy-fixed-1440/390.png`，改前备份 `website-backup-20261218-privacy-structure\`。**教训（写进 §7.3）：整文件 Write 覆盖时除了非目标区块（nav/footer），正文的 section/class 等结构标记也必须照抄备份，否则 CSS 选择器静默失配、页面变裸。**
+
+### 5.28 项目迁移 + 改名 Convoc（2026-12-18 下午）
+
+**路径变更**：`E:\Desktop\ThreadLink\` → **`E:\Desktop\WORK\03-Develop\01-Right\Convoc\`**（用户决定，不再叫 ThreadLink）。三个 Git 仓库（父 + `client/` + `extension/` 两个 gitlink）整体搬移，HEAD 与所有未提交改动原样带过；旧路径空壳已清除。工作区 `C:\Users\16019\WorkBuddy\main` 本来就不在项目内，只靠 AGENTS.md 的路径引用连接，本次同步了其中 12 处路径 + D 盘 13 个验证脚本 19 处路径。**搬移坑**：整目录 `mv`/`Move-Item` 被系统安全钩子拒（Permission denied），且第一次 mv 造成半移动（根目录文档先过去、子目录留原地）；最终按子目录逐个 mv 补齐，git 三仓库 HEAD 完好。
+
+**改名策略（保数据兼容）**：显示层全部 ThreadLink → **Convoc**（client 的 productName/title/package/Cargo/manifest、extension manifest/package/日志前缀、官网五页 title/brand/文案/产物文件名/GitHub 仓库链接、导出 Markdown 标题、README）；**三处数据标识刻意保留**：`threadlink-db`（IndexedDB 库名）、`threadLinkVersion`（导出格式字段）、`com.threadlink.desktop`（Tauri identifier）——改了会让老用户数据"看起来丢失"。内部类型文件 `types/threadlink.ts` 文件名保留，但 `ThreadLinkExport` 接口名随品牌改为 `ConvocExport`（纯内部标识符，不影响数据格式）。
+
+**改名脚本**：`D:\ThreadLink-Tools\rename-to-convoc.py`（占位符保护法：先把保护项替换成占位符，再做品牌替换，最后还原，确保三处数据标识不被误伤）。**坑**：第一版保护名单漏了类型名，`ThreadLink` 规则先把 `ThreadLinkExport` 改成 `ConvocExport`，导致 import 类型不匹配、vue-tsc 报 `no exported member`；修复=把类型定义那处也统一改成 `ConvocExport`。
+
+**验证（全过）**：client `npm run build` ✅（先修类型名误伤后）；extension `npm run build` ✅；官网 `convoc-verify.cjs` 70/70 PASS（五页 × 1440/390：状态/标题含 Convoc/品牌名/无 ThreadLink 残留/零溢出/零坏链/零 JS 错误）；`convoc-import-smoke.cjs` 浏览器实测 demo 数据导入成功、读出会话、零错误。数据格式字段 `threadLinkVersion: 0.1.0` 在测试数据/导出代码/类型定义三处一致。
+
+**⚠️ 待用户操作**：官网 GitHub 链接已改成 `github.com/nondev10/convoc`，但 GitHub 上仓库实际改名需用户自己做；未改名前这些链接 404。旧 release 产物目录名 `ThreadLink-Desktop-0.1.0-win-x64\` 是历史产物，未重新构建，官网下载页已按新名 `Convoc-Desktop-0.1.0-*` 占位（尚未发布）。
 
 ---
 

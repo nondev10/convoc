@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ThreadLink 官网本地静态服务。
+"""Convoc 官网本地静态服务。
 
 Python 3.13 的 http.server 把 .svg 返回成 image/svg（Chrome 视为无效 favicon），
 这里显式覆盖为 image/svg+xml。只绑定 127.0.0.1。
