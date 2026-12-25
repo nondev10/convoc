@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-18 14:30（迁移 + 改名 Convoc + 数据标识全量清洗 + GitHub 改名完成；见 §5.28）
+> 最后核实：2026-12-26 01:55（扩展 UI/UX 重做完成；见 §5.29）
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -751,6 +751,21 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 **验证（全过）**：client `npm run build` ✅（vue-tsc + vite）；extension `npm run build` ✅。旧版验证记录（改名初版）：官网 `convoc-verify.cjs` 70/70 PASS；`convoc-import-smoke.cjs` 浏览器实测导入成功、零错误。
 
 **GitHub 改名（已完成 2026-12-18）**：用 `gh repo rename convoc --repo nondev10/threadlink-ai --yes` 把仓库改名为 **`nondev10/convoc`**，旧名自动 301 跳转；本地父仓库 `origin` 同步为 `https://github.com/nondev10/convoc.git`。官网五页链接本来就是 `github.com/nondev10/convoc`，现已全部可达。旧 release 产物目录名 `ThreadLink-Desktop-0.1.0-win-x64\` 是历史产物，未重新构建，官网下载页按新名 `Convoc-Desktop-0.1.0-*` 占位（尚未发布）。
+
+### 5.29 浏览器扩展 UI/UX 重做（2026-12-26）
+
+**动机**：扩展 popup 与注入悬浮按钮仍是早期样式——居中蓝标题 + 🔗 emoji、白底带框状态卡、5 个全带 emoji 的带框按钮、绿色「🔒 数据本地存储」、原生 `alert`/`confirm`；悬浮按钮是亮绿圆形 + 🧵 emoji + 大阴影；`icons/` 是纯蓝方块。与客户端/官网的商务克制风格完全脱节。按 HANDOVER §7.3 重做，功能与后台消息协议（14 个 action）一字未动。
+
+**改造内容**：
+- **popup**：设计 token 与 `client/src/styles/main.css` 对齐（石墨 `--ink-*` + 雾蓝 `--accent-600 #3D5A80` + 压饱和功能色）；真实 Convoc Logo SVG 替 emoji；左对齐品牌行 + 细线分组状态区 + 两列计数 + 抓取进度条（细线 + 3px 进度条 + 当前会话标题）；主操作雾蓝实底，其余无可见边框文字按钮（`border: 1px solid transparent` 占位、hover 浅灰底）；停止态用石墨底不用高饱和红；「分析洞察」标「桌面端」并如实提示而非伪造功能；文案去口号化、去箭头字符。
+- **交互**：新增应用内 toast 与确认面板，完全替代 `alert`/`confirm`（停止抓取、DeepSeek 原生导出提示、清空数据、自检报告、分析洞察提示）；状态色改 class（`.is-ok`/`.is-warn`/`.is-danger`/`.is-muted`）不再写内联 `style.color`；按钮文字走 `textContent` 不再拼 `innerHTML` emoji。
+- **进度轮询**：`refreshStatus()` 检测到后台 `scraping` 时自动启动轮询，且 `startScrapePoll()` 立即拉一次再按秒轮询——重开 popup 也能立刻看到进度，不必等 1 秒。
+- **悬浮按钮**（`content/index.ts`）：真实品牌 Logo SVG（雾蓝底 + 白色真实填充，与官网几何一致）、40×40 圆角 8px、1px 细描边、无大阴影、hover 只变背景不弹跳；`<button>` 替 `<div>`，样式通过唯一 ID `#convoc-floating-style` 注入宿主页面，作用域严格限定。
+- **扩展图标**：新增 `extension/scripts/gen-icons.mjs`，复用客户端 `gen-brand-icons.mjs` 同源采样几何，雾蓝底 + 白色 Logo 生成 `icons/icon-16/48/128.png`（此前为纯蓝方块）。
+
+**坑**：CSS 作者样式 `display:flex` 会盖掉 UA 的 `[hidden]`，必须显式写 `[hidden] { display: none !important; }`，否则 toast/modal/进度条恒显；Windows 下 `path.join` 用反斜杠，验证脚本里 `startsWith(ROOT)` 会误判 404，需 `path.resolve` 统一。
+
+**验证（全过）**：`npm run build` ✅、`npx tsc --noEmit` ✅；`D:\ThreadLink-Tools\extension-ui-verify.cjs` 41/41 PASS（5 种状态 × 零溢出/高度/无 ThreadLink/无 emoji/内联 SVG/配色/零 JS 错误 + 确认层/取消/清空/toast/分析洞察交互）；截图目检 `D:\ThreadLink-Tools\extension-ui-shots\`（含 340×460 真实 popup 尺寸确认层与 toast、浅/深宿主页面悬浮按钮）。改前备份 `D:\ThreadLink-Tools\backup\20261226-extension-ui\`。
 
 ---
 

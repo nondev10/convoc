@@ -1,6 +1,6 @@
 # ThreadLink 任务与阶段进度
 
-> 更新日期：2026-12-18
+> 更新日期：2026-12-26
 
 ---
 
@@ -75,6 +75,7 @@
 | 迁移至 `E:\Desktop\WORK\03-Develop\01-Right\Convoc` + 改名 `Convoc` | ✅ 2026-12-18。三仓库整体搬移、HEAD 与未提交改动原样带过；工作区 AGENTS.md 12 处 + D 盘脚本 19 处路径同步。详见 HANDOVER §5.28 |
 | 数据标识全量清洗（用户拍板：不再保留旧标识兼容） | ✅ 2026-12-18。读取层全改：`threadlink-db`→`convoc-db`、`threadLinkVersion`→`convocVersion`、`threadlink-export-*`→`convoc-export-*`、缓存前缀、Tauri identifier、类型文件重命名为 `types/convoc.ts`；新旧库一次性自动迁移（读旧库→写新库→删旧库，失败保留重试）；6 份磁盘导出/测试数据字段清洗并校验；client/extension build 通过。详见 HANDOVER §5.28 |
 | GitHub 仓库改名 `nondev10/threadlink-ai` → `nondev10/convoc` | ✅ 2026-12-18。`gh repo rename` 完成，旧名自动跳转，本地 origin 已同步；官网五页链接全部可达 |
+| 浏览器扩展 UI/UX 重做（popup + 悬浮按钮 + 品牌图标） | ✅ 2026-12-26。popup 对齐客户端石墨+雾蓝 token、真实 Logo、细线分组、少框按钮、进度条、应用内 toast/确认替 alert/confirm；悬浮按钮换真实 Logo + 雾蓝克制样式；`icons/` 由纯蓝方块换同源品牌图标；build + tsc + 41 项 UI 断言全过。详见 HANDOVER §5.29 |
 
 ---
 
