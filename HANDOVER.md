@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-26 01:55（扩展 UI/UX 重做完成；见 §5.29）
+> 最后核实：2026-12-26 02:30（CONV 存储标准 + 客户端 .conv 支持；见 §5.30）
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -766,6 +766,36 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 **坑**：CSS 作者样式 `display:flex` 会盖掉 UA 的 `[hidden]`，必须显式写 `[hidden] { display: none !important; }`，否则 toast/modal/进度条恒显；Windows 下 `path.join` 用反斜杠，验证脚本里 `startsWith(ROOT)` 会误判 404，需 `path.resolve` 统一。
 
 **验证（全过）**：`npm run build` ✅、`npx tsc --noEmit` ✅；`D:\ThreadLink-Tools\extension-ui-verify.cjs` 41/41 PASS（5 种状态 × 零溢出/高度/无 ThreadLink/无 emoji/内联 SVG/配色/零 JS 错误 + 确认层/取消/清空/toast/分析洞察交互）；截图目检 `D:\ThreadLink-Tools\extension-ui-shots\`（含 340×460 真实 popup 尺寸确认层与 toast、浅/深宿主页面悬浮按钮）。改前备份 `D:\ThreadLink-Tools\backup\20261226-extension-ui\`。
+
+### 5.30 CONV 存储标准与客户端 .conv 支持（2026-12-26）
+
+**命名**：不用 `SCP`（撞 SSH 文件传输协议，且 Protocol 暗示网络协议）、不用 `COS`（撞腾讯云对象存储）；标准名直接叫 **CONV**（版本 `CONV/1`），扩展名 `.conv`，与 PDF/EPUB 一样标准名与扩展名一致。
+
+**规范文档**（`spec/`）：`README.md`（命名与实测依据）、`CONV-JSON.md`（JSON 逻辑模型与字段规范）、`CONV-BINARY.md`（`.conv` 帧容器）。两者双向无损，JSON 为规范源；旧版导出（含 `version`/`convocVersion`/`threadLinkVersion`、缺 `format`）仍属合法 `CONV/1` 输入。
+
+**实测驱动的架构取舍**（样本 `yuanbao-l3-export.json`，252 会话 / 1856 消息 / 3,880,698 字节）：
+| 方案 | 体积 | 占比 |
+|---|---:|---:|
+| gzip(9) | 1,480,240 | 38.1% |
+| CBOR 无压缩 | 3,720,364 | 95.9% |
+| CBOR + zstd(10) | 1,262,995 | 32.5% |
+| CBOR + zstd(19) | 1,115,500 | 28.7% |
+| 列式消息表 CBOR + zstd(10) | 1,201,921 | 31.0% |
+| CBOR + zstd(10) + 140 KB 字典 | 1,198,629 | 30.9% |
+| `.conv` 实际容器（512 KB 分批 + zstd 19） | 1,282,423 | 33.0% |
+
+结论：**主力是 zstd 对自然语言 UTF-8 的压缩**，不是结构变换；重复正文仅 112 条（0.14%），内容寻址去重与关系表四拆收益都 <1.5%，不付复杂度成本。正文与索引分离的价值是**访问模式**（列表/统计不解压正文），不是压缩率。容器选成熟 CBOR (RFC 8949) + zstd (RFC 8878) 分帧，不造二进制、不用 SQLite 当交换文件（WAL/锁不利于单文件分享）、不用 Parquet（小文件过重）。分支/编辑/重生成靠 `parentMessageId` + `previousVersionId` + 版本链，不复制祖先；附件走按 SHA-256 寻址的 BLOB 帧，不进 zstd 窗口；加密做成可选 ENC 封装帧（v1 定义，客户端暂未启用）。
+
+**客户端实现**：
+- `client/src/utils/conv-format.ts`：`encodeConv` / `decodeConv` / `normalizeConvJson` / `isConvBytes`，依赖 `cbor-x` + `@bokuweb/zstd-wasm`；16 字节 Header + 10 字节帧头（type/flags/size/CRC32），帧类型 META/DICT/INDEX/BODY/BLOB/ENC/END；按 512 KB 正文目标分批（每批 1 INDEX + 1 BODY）。
+- `useAppStore.ts` 新增 `importBinary` / `exportConv`；`App.vue` 按魔数/扩展名分流 `.conv` 与 `.json`，按钮与拖放都支持；`HomeView.vue` 文案改「从 JSON 或 .conv 开始」；`ConversationDetail.vue` 导出区增 `.conv` 按钮。
+- `client/index.html` CSP 加 `'wasm-unsafe-eval'`（只放开 WebAssembly，不放开 JS eval），否则 Emscripten 胶水代码被 `script-src 'self'` 拦截。
+
+**顺带修的既有 bug**：`export-format.ts` 的 `buildJSONPayload` 在未传 `allMessages` 时给空消息数组，导致详情页导出 JSON 一直是空消息；改为从 `db.getAllMessages(c.id)` 读取，JSON 与 `.conv` 导出都恢复完整消息。
+
+**坑**：①WASM 堆视图必须立即 `new Uint8Array(view)` 拷贝，否则后续压缩调用会覆盖前次结果；②解码必须拒绝未知帧类型，否则篡改 1 字节 type 就静默丢帧（验证脚本抓到并已修）；③`exportedAt`/`appVersion` 要从 META 帧回填，否则往返不等价；④JSON 对象键顺序无语义，判断无损往返用键排序深比较而非 `JSON.stringify`。
+
+**验证（全过）**：`D:\ThreadLink-Tools\conv-format-verify.mjs` 10/10 PASS（无损往返、33.0% 压缩率、18 帧边界、payload CRC、帧类型篡改拒绝、截断、扩展字段+未知字段、旧格式兼容、非法 JSON 拒绝）；`D:\ThreadLink-Tools\conv-ui-verify.cjs` 6/6 PASS（真实浏览器导入 JSON → 导出 .conv → 清空 → 导入 .conv → 消息内容一致、零 JS 错误）；`client npm run build` ✅。
 
 ---
 

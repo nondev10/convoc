@@ -188,6 +188,7 @@
 | 新旧库迁移验证脚本（12-18 下午）| `D:\ThreadLink-Tools\convoc-migration-verify.cjs` | ~3 KB | 浏览器植入旧库 threadlink-db → 重载触发迁移 → 断言新库有数据、旧库已删、零 JS 错误 | 保留（可复用）|
 | 扩展 UI 重做前备份（12-26 凌晨）| `D:\ThreadLink-Tools\backup\20261226-extension-ui\`（popup/、index.ts、icons/）| ~39 KB | popup 旧样式、悬浮按钮旧实现、纯蓝方块图标快照 | 保留，可忽略 |
 | 扩展 UI 验证脚本与截图（12-26 凌晨）| `D:\ThreadLink-Tools\extension-ui-verify.cjs`、`extension-ui-shots\`（8 张 PNG）| ~200 KB | 5 状态 × 视觉/交互 41 项断言；340×460 真实 popup 确认层/toast、浅深宿主悬浮按钮截图 | 保留（可复用）|
+| CONV 格式与 UI 验证脚本（12-26 凌晨）| `D:\ThreadLink-Tools\conv-format-verify.mjs`、`conv-ui-verify.cjs`、`extension-ui-shots\demo-roundtrip.conv` | ~9 KB | 真实数据无损往返/压缩率/损坏检测 10 项 + 客户端导入导出端到端 6 项 | 保留（可复用）|
 
 > **构建环境备注（2026-12-16 中午更新）**：`src-tauri\target` 的 D 盘 junction 已删除，改为工作区内真实目录；
 > 用默认环境（不设 `CARGO_TARGET_DIR`/`TMP`/`TEMP`）`npm run tauri:build` 成功（3m30s，仅需 windres 的 PATH）。
