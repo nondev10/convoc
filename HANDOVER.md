@@ -1,6 +1,6 @@
 # HANDOVER.md — 接手须知
 
-> 最后核实：2026-12-26 02:30（CONV 存储标准 + 客户端 .conv 支持；见 §5.30）
+> 最后核实：2026-12-26 08:30（SCP/1 标准定稿 + 客户端 .conv 支持；见 §5.30）
 > **这份文档只写「为什么这样设计」和「哪些地方是坑」。**
 > 不写进度清单——进度会过期，代码不会。要了解现状，读代码和 git log。
 
@@ -767,35 +767,33 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 
 **验证（全过）**：`npm run build` ✅、`npx tsc --noEmit` ✅；`D:\ThreadLink-Tools\extension-ui-verify.cjs` 41/41 PASS（5 种状态 × 零溢出/高度/无 ThreadLink/无 emoji/内联 SVG/配色/零 JS 错误 + 确认层/取消/清空/toast/分析洞察交互）；截图目检 `D:\ThreadLink-Tools\extension-ui-shots\`（含 340×460 真实 popup 尺寸确认层与 toast、浅/深宿主页面悬浮按钮）。改前备份 `D:\ThreadLink-Tools\backup\20261226-extension-ui\`。
 
-### 5.30 CONV 存储标准与客户端 .conv 支持（2026-12-26）
+### 5.30 SCP/1 标准与客户端 .conv 支持（2026-12-26）
 
-**命名**：不用 `SCP`（撞 SSH 文件传输协议，且 Protocol 暗示网络协议）、不用 `COS`（撞腾讯云对象存储）；标准名直接叫 **CONV**（版本 `CONV/1`），扩展名 `.conv`，与 PDF/EPUB 一样标准名与扩展名一致。
+**定位与命名**：标准名 **SCP（Standard Conversation Protocol）**，版本 `SCP/1`，扩展名独立为 **`.conv`**，MIME `application/vnd.scp.conv`。学 MCP 做统一 AI 界对话数据契约：核心极小、能力协商、厂商扩展不破坏互通。**刻意撞名**（SSH scp / SCP 基金会）借已有心智占位；协议名不要求对齐扩展名（MCP 亦如此）。用户明确否掉上一版「CONV + 对齐扩展名」的命名理由与「只是 CBOR+zstd」的无特色方案。
 
-**规范文档**（`spec/`）：`README.md`（命名与实测依据）、`CONV-JSON.md`（JSON 逻辑模型与字段规范）、`CONV-BINARY.md`（`.conv` 帧容器）。两者双向无损，JSON 为规范源；旧版导出（含 `version`/`convocVersion`/`threadLinkVersion`、缺 `format`）仍属合法 `CONV/1` 输入。
+**规范文档**（`spec/`）：`README.md`（命名决策 + 为什么不是 7zip + 实测依据）、`SCP-JSON.md`（规范表示：protocol/capabilities、URN/CID 寻址、消息树、合并语义、能力表、`x.<vendor>` 扩展、上下文投影）、`SCP-BINARY.md`（`.conv` 容器：魔数 `SCP\x01`、核心帧 `0x01–0x3F` / 厂商扩展帧 `0x40–0x7E`、CAPS/DELTA/SIG 帧、正文 CID 池、随机访问、加密与签名）。两者双向无损，JSON 为规范源；旧版导出（含 `version`/`convocVersion`/`threadLinkVersion`、`format: "CONV/1"`、旧 `CONV` 魔数）均兼容读取。
 
-**实测驱动的架构取舍**（样本 `yuanbao-l3-export.json`，252 会话 / 1856 消息 / 3,880,698 字节）：
+**为什么不是 7zip 打包 JSON**（实测样本 252 会话 / 1856 消息 / 3,880,698 字节）：压缩本身不是卖点（语义字典仅多省 3.3%，7zip 已够用）；SCP 编码的是对话语义——① 统一跨工具字段契约；② 流式增量追加：新增 1 条消息 326 B（0.008%），追加 10 条 4 ms vs 全量重压 23 s（≈5800×）；③ 索引/正文分离：INDEX 仅 72 KB（1.9%），列会话/统计/标题检索不解压正文；④ 对话原生冗余：36.6% 消息处在分支/重生成树中，祖先正文共享、CID 去重；⑤ URN/CID 稳定寻址与引用；⑥ `capabilities` + `x.<vendor>` 扩展命名空间；⑦ 确定性合并语义（幂等键 `(conversationId, messageId)`）；⑧ 上下文投影（按 token 预算喂模型，原文不丢）；⑨ 本地优先 + 可选 AES-256-GCM 与 Ed25519 来源签名。
+
 | 方案 | 体积 | 占比 |
 |---|---:|---:|
 | gzip(9) | 1,480,240 | 38.1% |
-| CBOR 无压缩 | 3,720,364 | 95.9% |
-| CBOR + zstd(10) | 1,262,995 | 32.5% |
 | CBOR + zstd(19) | 1,115,500 | 28.7% |
-| 列式消息表 CBOR + zstd(10) | 1,201,921 | 31.0% |
-| CBOR + zstd(10) + 140 KB 字典 | 1,198,629 | 30.9% |
-| `.conv` 实际容器（512 KB 分批 + zstd 19） | 1,282,423 | 33.0% |
-
-结论：**主力是 zstd 对自然语言 UTF-8 的压缩**，不是结构变换；重复正文仅 112 条（0.14%），内容寻址去重与关系表四拆收益都 <1.5%，不付复杂度成本。正文与索引分离的价值是**访问模式**（列表/统计不解压正文），不是压缩率。容器选成熟 CBOR (RFC 8949) + zstd (RFC 8878) 分帧，不造二进制、不用 SQLite 当交换文件（WAL/锁不利于单文件分享）、不用 Parquet（小文件过重）。分支/编辑/重生成靠 `parentMessageId` + `previousVersionId` + 版本链，不复制祖先；附件走按 SHA-256 寻址的 BLOB 帧，不进 zstd 窗口；加密做成可选 ENC 封装帧（v1 定义，客户端暂未启用）。
+| CBOR + zstd(19) + 130 KB 语义字典 | 1,078,865 | 27.8%（仅多省 3.3%） |
+| `.conv` 实际容器（512 KB 分批 + zstd 19） | 1,282,544 | 33.0% |
+| 仅 INDEX 帧 | 72,488 | 1.9% |
+| 单条新消息 DELTA 帧 | 340 | 0.008% |
 
 **客户端实现**：
-- `client/src/utils/conv-format.ts`：`encodeConv` / `decodeConv` / `normalizeConvJson` / `isConvBytes`，依赖 `cbor-x` + `@bokuweb/zstd-wasm`；16 字节 Header + 10 字节帧头（type/flags/size/CRC32），帧类型 META/DICT/INDEX/BODY/BLOB/ENC/END；按 512 KB 正文目标分批（每批 1 INDEX + 1 BODY）。
-- `useAppStore.ts` 新增 `importBinary` / `exportConv`；`App.vue` 按魔数/扩展名分流 `.conv` 与 `.json`，按钮与拖放都支持；`HomeView.vue` 文案改「从 JSON 或 .conv 开始」；`ConversationDetail.vue` 导出区增 `.conv` 按钮。
-- `client/index.html` CSP 加 `'wasm-unsafe-eval'`（只放开 WebAssembly，不放开 JS eval），否则 Emscripten 胶水代码被 `script-src 'self'` 拦截。
+- `client/src/utils/conv-format.ts`：`encodeConv` / `decodeConv` / `normalizeConvJson` / `isConvBytes` / `deriveCapabilities`，依赖 `cbor-x` + `@bokuweb/zstd-wasm`；16 字节 Header + 10 字节帧头（type/flags/size/CRC32），帧类型 META/DICT/INDEX/BODY/BLOB/ENC/CAPS/DELTA/SIG/END；META 存顶层全部字段（含 `x.*`），CAPS 声明能力，DELTA 回放三种操作，扩展帧 `0x40–0x7E` 跳过并告警，核心未知帧拒绝。
+- `useAppStore.ts` 新增 `importBinary` / `exportConv`；`App.vue` 按魔数/扩展名分流 `.conv` 与 `.json`；`HomeView.vue` 文案「从 JSON 或 .conv 开始」；`ConversationDetail.vue` 导出区增 `.conv` 按钮；`export-format.ts` 输出 `protocol: "SCP/1"` 与 `capabilities`。
+- `client/index.html` CSP 加 `'wasm-unsafe-eval'`（只放开 WebAssembly，不放开 JS eval）。
 
 **顺带修的既有 bug**：`export-format.ts` 的 `buildJSONPayload` 在未传 `allMessages` 时给空消息数组，导致详情页导出 JSON 一直是空消息；改为从 `db.getAllMessages(c.id)` 读取，JSON 与 `.conv` 导出都恢复完整消息。
 
 **坑**：①WASM 堆视图必须立即 `new Uint8Array(view)` 拷贝，否则后续压缩调用会覆盖前次结果；②解码必须拒绝未知帧类型，否则篡改 1 字节 type 就静默丢帧（验证脚本抓到并已修）；③`exportedAt`/`appVersion` 要从 META 帧回填，否则往返不等价；④JSON 对象键顺序无语义，判断无损往返用键排序深比较而非 `JSON.stringify`。
 
-**验证（全过）**：`D:\ThreadLink-Tools\conv-format-verify.mjs` 10/10 PASS（无损往返、33.0% 压缩率、18 帧边界、payload CRC、帧类型篡改拒绝、截断、扩展字段+未知字段、旧格式兼容、非法 JSON 拒绝）；`D:\ThreadLink-Tools\conv-ui-verify.cjs` 6/6 PASS（真实浏览器导入 JSON → 导出 .conv → 清空 → 导入 .conv → 消息内容一致、零 JS 错误）；`client npm run build` ✅。
+**验证（全过）**：`D:\ThreadLink-Tools\conv-format-verify.mjs` 17/17 PASS（SCP 魔数、protocol/capabilities、无损往返、33.0%、19 帧边界、CAPS 帧、payload CRC、核心帧类型篡改拒绝、截断、厂商扩展帧跳过、DELTA 回放 1857 消息、旧 CONV 魔数兼容、附件/工具调用/引用/未知字段/顶层 `x.*` 无损、旧 JSON 兼容、非法 JSON 拒绝）；`D:\ThreadLink-Tools\conv-ui-verify.cjs` 6/6 PASS（浏览器导入 JSON → 导出 SCP `.conv` → 清空 → 导入 `.conv` → 81 条消息一致、零 JS 错误）；`client npm run build` ✅。
 
 ---
 
@@ -899,6 +897,9 @@ Cargo 中间产物仍在 `D:\ThreadLink-Tools\cargo-target\threadlink-client\`�
 - 改前先备份、验证后再提交；真实用户数据不得进入提交或发布包。
 - 测试要真机到位：简单测试（tsc/vitest/build）只是入场券，之后必须全真 UI/UX/功能验证。
 - 每次实质改动收尾同步文档（日志 / HANDOVER / TODO / INSTALL_LOG），文档没更新不算完成。
+- **用户拍板的命名/定位不要自作主张规避**：用户说「撞名是故意的」「要学 MCP 做统一标准」时，别拿"避免冲突""对齐扩展名"这类自洽理由换掉；协议命名对齐扩展名不是必要条件，MCP 自己就不对齐。
+- **做标准/格式必须回答「为什么不用现成方案」**：把成熟库薄封装一层（CBOR+zstd）不叫标准，拿 7zip 一比就失去存在理由。先实测目标数据独有的结构冗余与访问模式，再给出 adoption 理由（互操作契约、增量成本、随机访问、语义寻址、能力协商），压缩率通常不是卖点。
+- **有交付物就推给用户看**：写完文档/代码直接 `present_files` 递到用户面前，不要只丢一句"已提交"。
 
 ---
 

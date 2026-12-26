@@ -76,7 +76,7 @@
 | 数据标识全量清洗（用户拍板：不再保留旧标识兼容） | ✅ 2026-12-18。读取层全改：`threadlink-db`→`convoc-db`、`threadLinkVersion`→`convocVersion`、`threadlink-export-*`→`convoc-export-*`、缓存前缀、Tauri identifier、类型文件重命名为 `types/convoc.ts`；新旧库一次性自动迁移（读旧库→写新库→删旧库，失败保留重试）；6 份磁盘导出/测试数据字段清洗并校验；client/extension build 通过。详见 HANDOVER §5.28 |
 | GitHub 仓库改名 `nondev10/threadlink-ai` → `nondev10/convoc` | ✅ 2026-12-18。`gh repo rename` 完成，旧名自动跳转，本地 origin 已同步；官网五页链接全部可达 |
 | 浏览器扩展 UI/UX 重做（popup + 悬浮按钮 + 品牌图标） | ✅ 2026-12-26。popup 对齐客户端石墨+雾蓝 token、真实 Logo、细线分组、少框按钮、进度条、应用内 toast/确认替 alert/confirm；悬浮按钮换真实 Logo + 雾蓝克制样式；`icons/` 由纯蓝方块换同源品牌图标；build + tsc + 41 项 UI 断言全过。详见 HANDOVER §5.29 |
-| CONV 存储标准 + 客户端 .conv 支持 | ✅ 2026-12-26。`spec/` 三份文档（JSON 标准、`.conv` 二进制容器、实测依据）；CBOR+zstd 分帧、索引/正文分离、512 KB 分批、33.0% 压缩率、无损往返；客户端导入/导出 .conv 与 JSON，顺带修导出空消息 bug。详见 HANDOVER §5.30 |
+| SCP/1 统一对话协议 + 客户端 .conv 支持 | ✅ 2026-12-26。标准名 SCP（Standard Conversation Protocol，刻意撞名、学 MCP 做统一 AI 界标准），扩展名 `.conv`；`spec/` 三份文档（JSON 规范、二进制容器、7zip 对比实测依据）；能力协商、URN/CID、DELTA 增量、扩展帧号段、合并语义、上下文投影、可选加密签名；客户端读写 SCP `.conv` + JSON，顺带修导出空消息 bug。详见 HANDOVER §5.30 |
 
 ---
 
